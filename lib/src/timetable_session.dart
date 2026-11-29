@@ -118,6 +118,7 @@ class TimetableSession implements TimetableRepository {
 
   void dispose() {
     clear();
+    authService.close();
     _api.close();
   }
 }

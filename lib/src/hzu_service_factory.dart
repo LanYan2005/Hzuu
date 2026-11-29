@@ -12,7 +12,7 @@ class HzuServiceFactory {
   final Uri apiBaseUri;
   final HzuTimetableApi? _timetableApiOverride;
 
-  CampusAuthService createAuthService() => const CampusAuthService();
+  CampusAuthService createAuthService() => CampusAuthService();
 
   HzuTimetableApi createTimetableApi() =>
       _timetableApiOverride ?? HzuTimetableApi(baseUri: apiBaseUri);

@@ -4,11 +4,11 @@ import 'auth_service.dart';
 import 'campus_theme.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({
+  LoginPage({
     super.key,
     required this.onSignIn,
-    this.authService = const CampusAuthService(),
-  });
+    CampusAuthService? authService,
+  }) : authService = authService ?? CampusAuthService();
 
   final VoidCallback onSignIn;
   final CampusAuthService authService;

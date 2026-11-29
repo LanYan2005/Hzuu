@@ -45,8 +45,34 @@ void main() {
     await tester.tap(find.text('使用校园账号登录'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('认证跳转地址不是已确认的 HTTPS'), findsOneWidget);
+    expect(find.textContaining('学校认证服务返回了 HTTP 跳转'), findsOneWidget);
     authClient.close();
+  });
+
+  test('campus login checks HTTPS but does not submit credentials', () async {
+    var requestCount = 0;
+    final client = MockClient((request) async {
+      requestCount++;
+      expect(request.method, 'GET');
+      expect(request.url.toString(), CampusAuthService.loginUri);
+      expect(request.body, isEmpty);
+      expect(request.headers.containsKey('cookie'), isFalse);
+      return http.Response('<html>CAS login</html>', 200);
+    });
+    final authService = CampusAuthService(client: client);
+
+    await expectLater(
+      authService.signIn(account: 'TEST_STUDENT', password: 'TEST_PASSWORD'),
+      throwsA(
+        isA<AuthException>().having(
+          (error) => error.message,
+          'message',
+          contains('账号密码没有提交'),
+        ),
+      ),
+    );
+    expect(requestCount, 1);
+    authService.close();
   });
 
   testWidgets('demo mode shows sample course only after explicit selection', (

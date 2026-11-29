@@ -45,8 +45,9 @@ class _TimetablePageState extends State<TimetablePage> {
       _selectedWeek = week;
       _weekFuture = widget.repository.fetchWeek(week);
       _weekFuture.then((result) {
-        if (!mounted || result.termLabel == null || result.termLabel!.isEmpty)
+        if (!mounted || result.termLabel == null || result.termLabel!.isEmpty) {
           return;
+        }
         setState(() => _serverTermLabel = result.termLabel);
       }).ignore();
     });

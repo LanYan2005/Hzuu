@@ -16,13 +16,14 @@ class HzuApp extends StatefulWidget {
     super.key,
     HzuServiceFactory? serviceFactory,
     HzuTimetableApi? timetableApi,
-    this.authService,
+    CampusAuthService? authService,
     this.demoRepository,
   }) : serviceFactory =
-           serviceFactory ?? HzuServiceFactory(timetableApi: timetableApi);
+           serviceFactory ?? HzuServiceFactory(timetableApi: timetableApi),
+       _authServiceOverride = authService;
 
   final HzuServiceFactory serviceFactory;
-  final CampusAuthService? authService;
+  final CampusAuthService? _authServiceOverride;
   final TimetableRepository? demoRepository;
 
   @override
@@ -60,7 +61,7 @@ class _HzuAppState extends State<HzuApp> {
             }),
           )
         : LoginPage(
-            authService: widget.authService ?? _session.authService,
+            authService: widget._authServiceOverride ?? _session.authService,
             onSignIn: () => setState(() => _signedIn = true),
           ),
   );
