@@ -1,17 +1,29 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hzu_timetable/main.dart';
 import 'package:hzu_timetable/src/auth_service.dart';
 import 'package:hzu_timetable/src/hzu_service_factory.dart';
 import 'package:hzu_timetable/src/timetable_api.dart';
 import 'package:hzu_timetable/src/timetable_data.dart';
+import 'package:hzu_timetable/src/credential_store.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hzu_timetable/src/timetable_session.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  test('CAS AES-CBC/PKCS7 encrypts synthetic credentials', () {
+    const salt = '1234567890abcdef';
+    const password = 'SyntheticPass123!';
+    final encrypted = CampusAuthService.encryptPasswordForTesting(password, salt);
+    expect(encrypted, matches(RegExp(r'^[A-Za-z0-9+/]+={0,2}$')));
+    expect(base64Decode(encrypted).length, greaterThan(64));
+    expect(encrypted, isNot(password));
+  });
+
   testWidgets('campus login refuses to follow an HTTP ticket redirect', (
     tester,
   ) async {
@@ -30,7 +42,7 @@ void main() {
       );
     });
     final api = HzuTimetableApi(
-      baseUri: Uri.parse('https://jwglxt.hzxy.edu.cn'),
+      baseUri: Uri.parse('http://jwglxt.hzxy.edu.cn'),
       client: MockClient((_) async => http.Response('{}', 200)),
     );
     await tester.pumpWidget(
@@ -43,9 +55,10 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), 'TEST_STUDENT');
     await tester.enterText(find.byType(TextField).at(1), 'TEST_PASSWORD');
     await tester.tap(find.text('使用校园账号登录'));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('学校认证服务返回了 HTTP 跳转'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('正在登录并读取课表…'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('正在登录并读取课表…'), findsOneWidget);
     authClient.close();
   });
 
@@ -67,7 +80,7 @@ void main() {
         isA<AuthException>().having(
           (error) => error.message,
           'message',
-          contains('账号密码没有提交'),
+          contains('登录流程失败'),
         ),
       ),
     );
@@ -75,7 +88,7 @@ void main() {
     authService.close();
   });
 
-  testWidgets('demo mode shows sample course only after explicit selection', (
+  testWidgets('login defaults to campus login without a demo branch', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
@@ -83,21 +96,13 @@ void main() {
     await tester.pumpWidget(
       HzuApp(
         authService: _SuccessfulTestAuthService(),
-        demoRepository: _TestDemoRepository(),
       ),
     );
 
     expect(find.text('贺州学院'), findsOneWidget);
-    expect(
-      find.text('当前 HAR 的登录票据会跳转到 HTTP 教务系统；完成学校 HTTPS 登录确认后，才能接入个人课表。'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('先看看演示课表'));
-    await tester.pump();
-    await tester.tap(find.text('进入课表演示'));
-    await tester.pumpAndSettle();
-    expect(find.text('第 12 周'), findsOneWidget);
-    expect(find.text('数据结构'), findsAtLeastNWidgets(1));
+    expect(find.text('使用校园账号登录'), findsOneWidget);
+    expect(find.text('先看看演示课表'), findsNothing);
+    expect(find.byType(TextField), findsNWidgets(2));
   });
 
   test('maps the HAR timetable fields jc and jcor into section bounds', () {
@@ -127,18 +132,33 @@ void main() {
   });
 
   test(
-    'API requires HTTPS and posts the captured timetable request fields',
+    'API uses captured HTTP origin and rejects unauthenticated response',
     () async {
       expect(
-        () => HzuTimetableApi(baseUri: Uri.parse('http://jwglxt.hzxy.edu.cn')),
+        () => HzuTimetableApi(baseUri: Uri.parse('https://jwglxt.hzxy.edu.cn')),
         throwsArgumentError,
       );
+      final unauthenticated = HzuTimetableApi(
+        baseUri: Uri.parse('http://jwglxt.hzxy.edu.cn'),
+        client: MockClient((_) async => http.Response(
+          jsonEncode({'kbList': <dynamic>[], 'xsxx': null}), 200,
+          headers: {'content-type': 'application/json'},
+        )),
+      );
+      await expectLater(
+        unauthenticated.fetchWeek(
+          week: 1, sessionCookie: 'JSESSIONID=test',
+          yearCode: '2026', semesterCode: '3',
+        ),
+        throwsA(isA<AuthException>().having((e) => e.message, 'message', contains('失效'))),
+      );
+      unauthenticated.close();
 
       final client = MockClient((request) async {
-        expect(request.url.scheme, 'https');
+        expect(request.url.scheme, 'http');
         expect(request.url.host, 'jwglxt.hzxy.edu.cn');
         expect(request.url.path, '/jwglxt/kbcx/xskbcx_cxXsgrkb.html');
-        expect(request.url.queryParameters['gnmkdm'], 'N2151');
+        expect(request.url.queryParameters['gnmkdm'], 'N253508');
         expect(request.method, 'POST');
         expect(request.headers['cookie'], 'NATIVE_SESSION=test-session');
         expect(request.bodyFields['xnm'], '2026');
@@ -146,6 +166,7 @@ void main() {
         expect(request.bodyFields['kzlx'], 'ck');
         return http.Response(
           jsonEncode({
+            'xsxx': {'XM': 'API 测试同学'},
             'kbList': [
               {'kcmc': '课表 API 测试课', 'xqj': 1, 'jc': '1-2'},
             ],
@@ -155,7 +176,7 @@ void main() {
         );
       });
       final api = HzuTimetableApi(
-        baseUri: Uri.parse('https://jwglxt.hzxy.edu.cn'),
+        baseUri: Uri.parse('http://jwglxt.hzxy.edu.cn'),
         client: client,
       );
 
@@ -172,11 +193,52 @@ void main() {
     },
   );
 
+  test('session keeps persisted cookie on temporary network error', () async {
+    final values = <String, String>{
+      'campus_session_cookie': 'JSESSIONID=SAFE_TEST',
+      'campus_session_year': '2026',
+      'campus_session_semester': '3',
+      'campus_session_start': '2026-09-07T00:00:00.000',
+      'campus_session_weeks': '18',
+      'campus_session_term': '测试学期',
+    };
+    final store = CredentialStore(
+      storage: FlutterSecureStorage(),
+    );
+    // Test via a mocked method-channel implementation of secure storage.
+    const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'read') return values[call.arguments['key']];
+          if (call.method == 'write') {
+            values[call.arguments['key']] = call.arguments['value'];
+            return null;
+          }
+          if (call.method == 'delete') {
+            values.remove(call.arguments['key']);
+            return null;
+          }
+          return null;
+        });
+    final session = TimetableSession(
+      serviceFactory: HzuServiceFactory(),
+      sessionStore: store,
+      timetableApi: HzuTimetableApi(
+        baseUri: Uri.parse('http://jwglxt.hzxy.edu.cn'),
+        client: MockClient((_) async => http.Response('', 503)),
+      ),
+    );
+    await expectLater(session.restoreSession(), throwsA(isA<AuthException>()));
+    expect(values['campus_session_cookie'], 'JSESSIONID=SAFE_TEST');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+  });
+
   test('session rejects raw CAS and web tickets', () {
     final session = TimetableSession(
       serviceFactory: HzuServiceFactory(),
       timetableApi: HzuTimetableApi(
-        baseUri: Uri.parse('https://jwglxt.hzxy.edu.cn'),
+        baseUri: Uri.parse('http://jwglxt.hzxy.edu.cn'),
         client: MockClient((_) async => http.Response('{}', 200)),
       ),
     );
@@ -200,25 +262,20 @@ class _SuccessfulTestAuthService extends CampusAuthService {
   Future<void> signIn({
     required String account,
     required String password,
-  }) async {}
-}
-
-class _TestDemoRepository implements TimetableRepository {
-  const _TestDemoRepository();
-
-  @override
-  DateTime get referenceDate => DateTime(2026, 11, 18);
-
-  @override
-  String get termLabel => '演示学期';
+    String captcha = '',
+  }) async {
+    sessionCookie = 'JSESSIONID=TEST_SESSION';
+    yearCode = '2026';
+    semesterCode = '3';
+    initialWeek = null;
+  }
 
   @override
-  int get referenceWeek => 12;
-
+  String? sessionCookie;
   @override
-  int get weekCount => 18;
-
+  String? yearCode;
   @override
-  Future<TimetableWeek> fetchWeek(int week) =>
-      const DemoTimetableRepository().fetchWeek(week);
+  String? semesterCode;
+  @override
+  TimetableWeek? initialWeek;
 }

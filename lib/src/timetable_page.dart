@@ -67,38 +67,18 @@ class _TimetablePageState extends State<TimetablePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      titleSpacing: 20,
-      title: const Row(
-        children: [
-          CampusMark(),
-          SizedBox(width: 11),
-          Text('贺院课表', style: TextStyle(fontWeight: FontWeight.w800)),
-          SizedBox(width: 10),
-          Text(
-            '演示课表',
-            style: TextStyle(
-              color: CampusColor.pine,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        PopupMenuButton<String>(
-          tooltip: '更多',
-          onSelected: (value) {
-            if (value == 'logout') widget.onSignOut();
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'logout', child: Text('返回登录页')),
-          ],
+    body: GlassBackdrop(child: SafeArea(
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+          child: Row(children: [
+            const CampusMark(),
+            const SizedBox(width: 12),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('贺院课表', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)), Text('一周安排，清晰可见', style: TextStyle(fontSize: 12, color: CampusColor.muted))])),
+            PopupMenuButton<String>(tooltip: '更多', onSelected: (value) { if (value == 'logout') widget.onSignOut(); }, itemBuilder: (context) => const [PopupMenuItem(value: 'logout', child: Text('返回登录页'))]),
+          ]),
         ),
-      ],
-    ),
-    body: SafeArea(
-      child: FutureBuilder<TimetableWeek>(
+        Expanded(child: FutureBuilder<TimetableWeek>(
         future: _weekFuture,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -135,8 +115,9 @@ class _TimetablePageState extends State<TimetablePage> {
           }
           return _buildContent(snapshot.data!);
         },
-      ),
-    ),
+        )),
+      ]),
+    )),
   );
 
   Widget _buildContent(TimetableWeek week) {

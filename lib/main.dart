@@ -4,7 +4,6 @@ import 'src/auth_service.dart';
 import 'src/campus_theme.dart';
 import 'src/hzu_service_factory.dart';
 import 'src/login_page.dart';
-import 'src/timetable_data.dart';
 import 'src/timetable_api.dart';
 import 'src/timetable_page.dart';
 import 'src/timetable_session.dart';
@@ -17,14 +16,12 @@ class HzuApp extends StatefulWidget {
     HzuServiceFactory? serviceFactory,
     HzuTimetableApi? timetableApi,
     CampusAuthService? authService,
-    this.demoRepository,
   }) : serviceFactory =
            serviceFactory ?? HzuServiceFactory(timetableApi: timetableApi),
        _authServiceOverride = authService;
 
   final HzuServiceFactory serviceFactory;
   final CampusAuthService? _authServiceOverride;
-  final TimetableRepository? demoRepository;
 
   @override
   State<HzuApp> createState() => _HzuAppState();
@@ -37,7 +34,20 @@ class _HzuAppState extends State<HzuApp> {
   @override
   void initState() {
     super.initState();
-    _session = TimetableSession(serviceFactory: widget.serviceFactory);
+    _session = TimetableSession(
+      serviceFactory: widget.serviceFactory,
+      authService: widget._authServiceOverride,
+    );
+    _restoreSession();
+  }
+
+  Future<void> _restoreSession() async {
+    try {
+      final restored = await _session.restoreSession();
+      if (mounted && restored) setState(() => _signedIn = true);
+    } catch (_) {
+      // A network failure leaves the saved session intact; login remains available.
+    }
   }
 
   @override
@@ -48,13 +58,12 @@ class _HzuAppState extends State<HzuApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: '贺院课表',
+    title: '贺州学院',
     debugShowCheckedModeBanner: false,
     theme: campusTheme,
     home: _signedIn
         ? TimetablePage(
-            repository:
-                widget.demoRepository ?? const DemoTimetableRepository(),
+            repository: _session,
             onSignOut: () => setState(() {
               _session.clear();
               _signedIn = false;
@@ -62,6 +71,7 @@ class _HzuAppState extends State<HzuApp> {
           )
         : LoginPage(
             authService: widget._authServiceOverride ?? _session.authService,
+            accountSignIn: _session.signIn,
             onSignIn: () => setState(() => _signedIn = true),
           ),
   );

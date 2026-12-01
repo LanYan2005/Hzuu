@@ -1,11 +1,11 @@
 {
-    "name": "hzu_timetable",
-    "short_name": "hzu_timetable",
+    "name": "贺州学院",
+    "short_name": "贺州学院",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "校园生活的综合收纳与管理入口，让校园日常与各类安排尽在一处。",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

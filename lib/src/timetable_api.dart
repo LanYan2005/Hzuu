@@ -129,9 +129,9 @@ class HzuTimetableParser {
   }
 }
 
-/// HTTP client for deployments where the school confirms an HTTPS API host.
+/// Timetable API client for the HTTP origin observed in the supplied HAR.
 ///
-/// Never set this base URL to the HTTP hostname captured in the supplied HAR.
+/// The server issues session cookies after an HTTP CAS ticket exchange.
 class HzuTimetableApi {
   HzuTimetableApi({
     required this.baseUri,
@@ -139,11 +139,13 @@ class HzuTimetableApi {
     HzuTimetableParser parser = const HzuTimetableParser(),
   }) : _client = client ?? http.Client(),
        _parser = parser {
-    if (baseUri.scheme != 'https' || baseUri.host.isEmpty) {
+    if (baseUri.scheme != 'http' ||
+        baseUri.host != CampusAuthService.teachingHost ||
+        baseUri.userInfo.isNotEmpty) {
       throw ArgumentError.value(
         baseUri,
         'baseUri',
-        'The school must provide a verified HTTPS API origin.',
+        'Expected the HAR-confirmed HTTP teaching-system origin.',
       );
     }
   }
@@ -172,12 +174,17 @@ class HzuTimetableApi {
     }
 
     final uri = baseUri.replace(
-      path:
-          '${baseUri.path.replaceFirst(RegExp(r'/$'), '')}'
-          '/jwglxt/kbcx/xskbcx_cxXsgrkb.html',
-      queryParameters: const {'gnmkdm': 'N2151'},
+      path: '/jwglxt/kbcx/xskbcx_cxXsgrkb.html',
+      queryParameters: const {'gnmkdm': 'N253508'},
     );
-    final form = {'xnm': yearCode, 'xqm': semesterCode, 'kzlx': 'ck'};
+    final form = {
+      'xnm': yearCode,
+      'xqm': semesterCode,
+      'kzlx': 'ck',
+      'xsdm': '',
+      'kclbdm': '',
+      'kclxdm': '',
+    };
 
     http.Response response;
     try {
@@ -221,14 +228,21 @@ class HzuTimetableApi {
       throw const AuthException('课表服务返回了无法识别的数据。');
     }
 
+    final payload = Map<String, dynamic>.from(decoded);
+    if (payload.containsKey('xsxx') && payload['xsxx'] == null) {
+      throw const AuthException('登录状态已失效，请重新登录后再查看课表。');
+    }
+    if (payload['xsxx'] is! Map) {
+      throw const AuthException('课表响应未认证：缺少个人校园信息。');
+    }
     return _parser.parse(
-      Map<String, dynamic>.from(decoded),
+      payload,
       monday: shiftDate(semesterMonday, (week - 1) * 7),
     );
   }
 
   bool _isAllowedBaseHost(String host) =>
-      host == 'jwglxt.hzxy.edu.cn' || host.endsWith('.hzxy.edu.cn');
+      host == CampusAuthService.teachingHost;
 
   bool _isJson(http.Response response) {
     final contentType = response.headers['content-type'] ?? '';

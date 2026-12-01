@@ -1,12 +1,11 @@
 import 'auth_service.dart';
 import 'timetable_api.dart';
 
-/// Mobile service composition root. The default origin is HTTPS-only;
-/// initialization fails if the host does not provide HTTPS service.
+/// Composes the CAS login client and timetable API for the observed school flow.
 class HzuServiceFactory {
   HzuServiceFactory({Uri? apiBaseUri, HzuTimetableApi? timetableApi})
     : apiBaseUri =
-          apiBaseUri ?? Uri(scheme: 'https', host: 'jwglxt.hzxy.edu.cn'),
+          apiBaseUri ?? CampusAuthService.defaultTeachingBaseUri,
       _timetableApiOverride = timetableApi;
 
   final Uri apiBaseUri;

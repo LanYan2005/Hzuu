@@ -4,14 +4,18 @@ import 'auth_service.dart';
 import 'hzu_service_factory.dart';
 import 'timetable_api.dart';
 import 'timetable_data.dart';
+import 'credential_store.dart';
 
-/// Stores native session metadata and cookies in memory only.
+/// Holds a verified campus session and persists it in platform secure storage.
 class TimetableSession implements TimetableRepository {
   TimetableSession({
     required this.serviceFactory,
     HzuTimetableApi? timetableApi,
-  }) : authService = serviceFactory.createAuthService(),
-       _api = timetableApi ?? serviceFactory.createTimetableApi();
+    CampusAuthService? authService,
+    CredentialStore? sessionStore,
+  }) : authService = authService ?? serviceFactory.createAuthService(),
+       _api = timetableApi ?? serviceFactory.createTimetableApi(),
+       _sessionStore = sessionStore ?? CredentialStore();
 
   final HzuServiceFactory serviceFactory;
   final CampusAuthService authService;
@@ -23,8 +27,90 @@ class TimetableSession implements TimetableRepository {
   DateTime? _semesterStart;
   int? _semesterWeeks;
   String? _termLabel;
+  TimetableWeek? _initialWeek;
 
   bool get isAuthenticated => _sessionCookie != null;
+  final CredentialStore _sessionStore;
+
+  Future<bool> restoreSession() async {
+    final values = await _sessionStore.readSession();
+    if (values == null) {
+      await _sessionStore.clearSession();
+      return false;
+    }
+    try {
+      final start = DateTime.tryParse(values['campus_session_start']!);
+      final weeks = int.tryParse(values['campus_session_weeks']!);
+      if (start == null || weeks == null) throw const FormatException();
+      installVerifiedSession(
+        sessionCookie: values['campus_session_cookie']!,
+        yearCode: values['campus_session_year']!,
+        semesterCode: values['campus_session_semester']!,
+        semesterStart: start,
+        semesterWeeks: weeks,
+        termLabel: values['campus_session_term']!,
+      );
+      final initial = await fetchWeek(referenceWeek);
+      _initialWeek = initial;
+      return true;
+    } on AuthException catch (error) {
+      if (_authenticationFailure(error)) {
+        clear();
+        await _sessionStore.clearSession();
+        return false;
+      }
+      rethrow;
+    } on FormatException {
+      clear();
+      await _sessionStore.clearSession();
+      return false;
+    } on ArgumentError {
+      clear();
+      await _sessionStore.clearSession();
+      return false;
+    }
+  }
+
+  bool _authenticationFailure(AuthException error) =>
+      error.message.contains('登录状态已失效') ||
+      error.message.contains('非 JSON 页面') ||
+      error.message.contains('未认证') ||
+      error.message.contains('登录会话已过期');
+
+  Future<void> signIn({
+    required String account,
+    required String password,
+    String captcha = '',
+  }) async {
+    await authService.signIn(
+      account: account,
+      password: password,
+      captcha: captcha,
+    );
+    final cookie = authService.sessionCookie;
+    final year = authService.yearCode;
+    final semester = authService.semesterCode;
+    if (cookie == null || year == null || semester == null) {
+      throw const AuthException('登录响应未建立完整教务会话。');
+    }
+    installVerifiedSession(
+      sessionCookie: cookie,
+      yearCode: year,
+      semesterCode: semester,
+      semesterStart: DateTime(2026, 9, 7),
+      semesterWeeks: 18,
+      termLabel: '$year–$semester 学年学期',
+    );
+    _initialWeek = authService.initialWeek;
+    await _sessionStore.saveSession(
+      cookie: cookie,
+      yearCode: year,
+      semesterCode: semester,
+      semesterStart: DateTime(2026, 9, 7),
+      semesterWeeks: 18,
+      termLabel: '$year–$semester 学年学期',
+    );
+  }
 
   void installVerifiedSession({
     required String sessionCookie,
@@ -37,8 +123,12 @@ class TimetableSession implements TimetableRepository {
     if (sessionCookie.trim().isEmpty ||
         sessionCookie.contains('\r') ||
         sessionCookie.contains('\n') ||
+        !RegExp(
+          r'(?:^|;\s*)JSESSIONID=[^;\s]+',
+          caseSensitive: false,
+        ).hasMatch(sessionCookie) ||
         RegExp(
-          r'(?:CASTGC|JSESSIONID|ticket|verify)=[^;\s]+',
+          r'(?:CASTGC|ticket|verify)=[^;\s]+',
           caseSensitive: false,
         ).hasMatch(sessionCookie) ||
         yearCode.trim().isEmpty ||
@@ -82,14 +172,17 @@ class TimetableSession implements TimetableRepository {
 
   @override
   Future<TimetableWeek> fetchWeek(int week) async {
+    final initial = _initialWeek;
+    if (initial != null && week == referenceWeek) {
+      _initialWeek = null;
+      return initial;
+    }
     final cookie = _sessionCookie;
     final year = _yearCode;
     final semester = _semesterCode;
     final start = _semesterStart;
     if (cookie == null || year == null || semester == null || start == null) {
-      throw const AuthException(
-        '尚未建立学校确认的 HTTPS 登录会话。当前抓包使用 HTTP 教务服务，无法在 Android/iOS 上安全请求个人课表。',
-      );
+      throw const AuthException('尚未登录教务系统，请使用校园账号重新登录。');
     }
     final result = await _api.fetchWeek(
       week: week,
@@ -108,7 +201,9 @@ class TimetableSession implements TimetableRepository {
   }
 
   void clear() {
+    _sessionStore.clearSession();
     _sessionCookie = null;
+    _initialWeek = null;
     _yearCode = null;
     _semesterCode = null;
     _semesterStart = null;
@@ -117,7 +212,13 @@ class TimetableSession implements TimetableRepository {
   }
 
   void dispose() {
-    clear();
+    _sessionCookie = null;
+    _initialWeek = null;
+    _yearCode = null;
+    _semesterCode = null;
+    _semesterStart = null;
+    _semesterWeeks = null;
+    _termLabel = null;
     authService.close();
     _api.close();
   }

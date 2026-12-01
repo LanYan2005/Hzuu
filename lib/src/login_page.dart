@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 
 import 'auth_service.dart';
 import 'campus_theme.dart';
+import 'credential_store.dart';
 
 class LoginPage extends StatefulWidget {
   LoginPage({
     super.key,
     required this.onSignIn,
     CampusAuthService? authService,
+    required this.accountSignIn,
   }) : authService = authService ?? CampusAuthService();
 
   final VoidCallback onSignIn;
+  final Future<void> Function({
+    required String account,
+    required String password,
+    String captcha,
+  })
+  accountSignIn;
   final CampusAuthService authService;
 
   @override
@@ -23,20 +31,42 @@ class _LoginPageState extends State<LoginPage> {
   bool _obscurePassword = true;
   bool _isSubmitting = false;
   String? _errorMessage;
-  bool _demoMode = false;
+  final _captcha = TextEditingController();
+  final bool _captchaRequired = false;
+  final _credentialStore = CredentialStore();
+  bool _rememberCredentials = true;
+  bool _credentialsReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedCredentials();
+  }
+
+  Future<void> _loadSavedCredentials() async {
+    try {
+      final saved = await _credentialStore.read();
+      if (!mounted) return;
+      if (saved != null) {
+        _account.text = saved.$1;
+        _password.text = saved.$2;
+      }
+    } catch (_) {
+      // Keep the login form usable if platform secure storage is unavailable.
+    } finally {
+      if (mounted) setState(() => _credentialsReady = true);
+    }
+  }
 
   @override
   void dispose() {
     _account.dispose();
     _password.dispose();
+    _captcha.dispose();
     super.dispose();
   }
 
   Future<void> _signIn() async {
-    if (_demoMode) {
-      _continueToDemo();
-      return;
-    }
     FocusScope.of(context).unfocus();
     if (_isSubmitting) return;
     setState(() {
@@ -44,9 +74,18 @@ class _LoginPageState extends State<LoginPage> {
       _errorMessage = null;
     });
     try {
-      await widget.authService.signIn(
+      if (_rememberCredentials) {
+        await _credentialStore.save(
+          account: _account.text.trim(),
+          password: _password.text,
+        );
+      } else {
+        await _credentialStore.clear();
+      }
+      await widget.accountSignIn(
         account: _account.text,
         password: _password.text,
+        captcha: _captcha.text,
       );
       if (mounted) widget.onSignIn();
     } on AuthException catch (error) {
@@ -58,16 +97,11 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _continueToDemo() {
-    FocusScope.of(context).unfocus();
-    widget.onSignIn();
-  }
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     return Scaffold(
-      body: SafeArea(
+      body: GlassBackdrop(child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
@@ -92,7 +126,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 9),
                   const Text(
-                    '今天的课，\n一眼就知道。',
+                    '校园生活，\n一处收纳。',
                     style: TextStyle(
                       color: CampusColor.ink,
                       fontSize: 36,
@@ -103,10 +137,14 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 13),
                   const Text(
-                    '登录后查看个人课表与上课安排',
+                    '校园生活与日常安排，尽在一处。',
                     style: TextStyle(color: CampusColor.muted, fontSize: 15),
                   ),
                   const SizedBox(height: 32),
+                  GlassPanel(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
                   TextField(
                     controller: _account,
                     keyboardType: TextInputType.text,
@@ -142,6 +180,33 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
+                  if (_credentialsReady)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: CheckboxListTile(
+                        value: _rememberCredentials,
+                        onChanged: (value) => setState(() {
+                          _rememberCredentials = value ?? false;
+                        }),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: const Text('记住账号密码'),
+                        subtitle: const Text('仅保存在此设备的安全存储中'),
+                      ),
+                    ),
+                  if (_captchaRequired)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: TextField(
+                        controller: _captcha,
+                        textInputAction: TextInputAction.done,
+                        decoration: const InputDecoration(
+                          labelText: '验证码',
+                          hintText: '请输入学校要求的验证码',
+                          prefixIcon: Icon(Icons.verified_user_outlined),
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
@@ -153,16 +218,10 @@ class _LoginPageState extends State<LoginPage> {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Icon(
-                              _demoMode
-                                  ? Icons.arrow_forward_rounded
-                                  : Icons.lock_outline,
-                            ),
+                          : const Icon(Icons.lock_outline),
                       label: Text(
                         _isSubmitting
-                            ? '正在检查认证服务…'
-                            : _demoMode
-                            ? '进入课表演示'
+                            ? '正在登录并读取课表…'
                             : '使用校园账号登录',
                       ),
                     ),
@@ -187,6 +246,10 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ],
                   const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -204,9 +267,7 @@ class _LoginPageState extends State<LoginPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            _demoMode
-                                ? '演示模式不会登录或查询真实课表，使用虚构示例课程。'
-                                : '当前 HAR 的登录票据会跳转到 HTTP 教务系统；完成学校 HTTPS 登录确认后，才能接入个人课表。',
+                            '登录校园账号，开启校园生活的综合收纳与管理入口。',
                             style: const TextStyle(
                               color: CampusColor.ink,
                               fontSize: 12,
@@ -217,27 +278,10 @@ class _LoginPageState extends State<LoginPage> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: () => setState(() {
-                        _demoMode = !_demoMode;
-                        _errorMessage = null;
-                      }),
-                      icon: Icon(
-                        _demoMode
-                            ? Icons.swap_horiz
-                            : Icons.visibility_outlined,
-                        size: 17,
-                      ),
-                      label: Text(_demoMode ? '切换回校园登录' : '先看看演示课表'),
-                    ),
-                  ),
                   SizedBox(height: size.height < 700 ? 24 : 38),
                   const Center(
                     child: Text(
-                      '贺院课表 · 让每一天的安排更清楚',
+                      '贺州学院 · 校园生活的综合收纳与管理入口',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: CampusColor.muted, fontSize: 12),
                     ),
@@ -247,7 +291,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }
