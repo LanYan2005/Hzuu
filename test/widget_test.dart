@@ -18,7 +18,10 @@ void main() {
   test('CAS AES-CBC/PKCS7 encrypts synthetic credentials', () {
     const salt = '1234567890abcdef';
     const password = 'SyntheticPass123!';
-    final encrypted = CampusAuthService.encryptPasswordForTesting(password, salt);
+    final encrypted = CampusAuthService.encryptPasswordForTesting(
+      password,
+      salt,
+    );
     expect(encrypted, matches(RegExp(r'^[A-Za-z0-9+/]+={0,2}$')));
     expect(base64Decode(encrypted).length, greaterThan(64));
     expect(encrypted, isNot(password));
@@ -93,16 +96,14 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      HzuApp(
-        authService: _SuccessfulTestAuthService(),
-      ),
-    );
+    await tester.pumpWidget(HzuApp(authService: _SuccessfulTestAuthService()));
 
     expect(find.text('贺州学院'), findsOneWidget);
     expect(find.text('使用校园账号登录'), findsOneWidget);
     expect(find.text('先看看演示课表'), findsNothing);
     expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('账号'), findsOneWidget);
+    expect(find.text('密码'), findsOneWidget);
   });
 
   test('maps the HAR timetable fields jc and jcor into section bounds', () {
@@ -140,17 +141,28 @@ void main() {
       );
       final unauthenticated = HzuTimetableApi(
         baseUri: Uri.parse('http://jwglxt.hzxy.edu.cn'),
-        client: MockClient((_) async => http.Response(
-          jsonEncode({'kbList': <dynamic>[], 'xsxx': null}), 200,
-          headers: {'content-type': 'application/json'},
-        )),
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({'kbList': <dynamic>[], 'xsxx': null}),
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
       );
       await expectLater(
         unauthenticated.fetchWeek(
-          week: 1, sessionCookie: 'JSESSIONID=test',
-          yearCode: '2026', semesterCode: '3',
+          week: 1,
+          sessionCookie: 'JSESSIONID=test',
+          yearCode: '2026',
+          semesterCode: '3',
         ),
-        throwsA(isA<AuthException>().having((e) => e.message, 'message', contains('失效'))),
+        throwsA(
+          isA<AuthException>().having(
+            (e) => e.message,
+            'message',
+            contains('失效'),
+          ),
+        ),
       );
       unauthenticated.close();
 
@@ -202,11 +214,11 @@ void main() {
       'campus_session_weeks': '18',
       'campus_session_term': '测试学期',
     };
-    final store = CredentialStore(
-      storage: FlutterSecureStorage(),
-    );
+    final store = CredentialStore(storage: FlutterSecureStorage());
     // Test via a mocked method-channel implementation of secure storage.
-    const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    const channel = MethodChannel(
+      'plugins.it_nomads.com/flutter_secure_storage',
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           if (call.method == 'read') return values[call.arguments['key']];

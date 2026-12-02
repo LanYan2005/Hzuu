@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart'
+    show TextField, InputDecoration, InputBorder, Material, MaterialType;
 
 import 'auth_service.dart';
 import 'campus_theme.dart';
@@ -28,14 +30,17 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _account = TextEditingController();
   final _password = TextEditingController();
+  final _captcha = TextEditingController();
+  final _accountFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _captchaFocus = FocusNode();
+  final _credentialStore = CredentialStore();
   bool _obscurePassword = true;
   bool _isSubmitting = false;
-  String? _errorMessage;
-  final _captcha = TextEditingController();
-  final bool _captchaRequired = false;
-  final _credentialStore = CredentialStore();
   bool _rememberCredentials = true;
   bool _credentialsReady = false;
+  String? _errorMessage;
+  final bool _captchaRequired = false;
 
   @override
   void initState() {
@@ -52,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
         _password.text = saved.$2;
       }
     } catch (_) {
-      // Keep the login form usable if platform secure storage is unavailable.
+      // Secure storage failures should never block a manual login.
     } finally {
       if (mounted) setState(() => _credentialsReady = true);
     }
@@ -63,12 +68,15 @@ class _LoginPageState extends State<LoginPage> {
     _account.dispose();
     _password.dispose();
     _captcha.dispose();
+    _accountFocus.dispose();
+    _passwordFocus.dispose();
+    _captchaFocus.dispose();
     super.dispose();
   }
 
   Future<void> _signIn() async {
-    FocusScope.of(context).unfocus();
     if (_isSubmitting) return;
+    FocusScope.of(context).unfocus();
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
@@ -99,199 +107,246 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    return Scaffold(
-      body: GlassBackdrop(child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [const CampusMark(), const DemoPill()],
-                  ),
-                  SizedBox(height: size.height < 700 ? 40 : 64),
-                  const Text(
-                    '贺州学院',
-                    style: TextStyle(
-                      color: CampusColor.muted,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 9),
-                  const Text(
-                    '校园生活，\n一处收纳。',
-                    style: TextStyle(
-                      color: CampusColor.ink,
-                      fontSize: 36,
-                      fontWeight: FontWeight.w800,
-                      height: 1.17,
-                      letterSpacing: -1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 13),
-                  const Text(
-                    '校园生活与日常安排，尽在一处。',
-                    style: TextStyle(color: CampusColor.muted, fontSize: 15),
-                  ),
-                  const SizedBox(height: 32),
-                  GlassPanel(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                  TextField(
-                    controller: _account,
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.username],
-                    decoration: const InputDecoration(
-                      labelText: '学号 / 账号',
-                      hintText: '请输入校园账号',
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: _password,
-                    obscureText: _obscurePassword,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    onSubmitted: (_) => _signIn(),
-                    decoration: InputDecoration(
-                      labelText: '密码',
-                      hintText: '请输入密码',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      suffixIcon: IconButton(
-                        tooltip: _obscurePassword ? '显示密码' : '隐藏密码',
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
+    final muted = CampusColors.resolve(context, CampusColors.muted);
+    final ink = CampusColors.resolve(context, CampusColors.ink);
+    final background = CampusColors.resolve(context, CampusColors.background);
+    final surface = CampusColors.resolve(context, CampusColors.surface);
+    final blue = CampusColors.resolve(context, CampusColors.blue);
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return CupertinoPageScaffold(
+      backgroundColor: background,
+      child: SafeArea(
+        child: Material(
+          type: MaterialType.transparency,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(
+                20,
+                constraints.maxHeight < 660 ? 28 : 58,
+                20,
+                28 + bottomInset,
+              ),
+              child: CampusContent(
+                maxWidth: 460,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 62,
+                        height: 62,
+                        decoration: BoxDecoration(
+                          color: blue.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                        child: Icon(
+                          CupertinoIcons.building_2_fill,
+                          color: blue,
+                          size: 29,
                         ),
                       ),
                     ),
-                  ),
-                  if (_credentialsReady)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: CheckboxListTile(
-                        value: _rememberCredentials,
-                        onChanged: (value) => setState(() {
-                          _rememberCredentials = value ?? false;
-                        }),
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        title: const Text('记住账号密码'),
-                        subtitle: const Text('仅保存在此设备的安全存储中'),
+                    const SizedBox(height: 22),
+                    Text(
+                      '贺州学院',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -.4,
                       ),
                     ),
-                  if (_captchaRequired)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: TextField(
-                        controller: _captcha,
-                        textInputAction: TextInputAction.done,
-                        decoration: const InputDecoration(
-                          labelText: '验证码',
-                          hintText: '请输入学校要求的验证码',
-                          prefixIcon: Icon(Icons.verified_user_outlined),
-                        ),
-                      ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '使用校园账号，查看你的课程安排。',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: muted, fontSize: 15),
                     ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _isSubmitting ? null : _signIn,
-                      icon: _isSubmitting
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.lock_outline),
-                      label: Text(
-                        _isSubmitting
-                            ? '正在登录并读取课表…'
-                            : '使用校园账号登录',
-                      ),
-                    ),
-                  ),
-                  if (_errorMessage != null) ...[
-                    const SizedBox(height: 14),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
+                    const SizedBox(height: 30),
+                    CupertinoFormSection.insetGrouped(
+                      backgroundColor: CupertinoColors.transparent,
                       decoration: BoxDecoration(
-                        color: CampusColor.clay,
-                        borderRadius: BorderRadius.circular(14),
+                        color: surface,
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Text(
-                        _errorMessage!,
-                        style: const TextStyle(
-                          color: CampusColor.ink,
-                          fontSize: 12,
-                          height: 1.55,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: CampusColor.moss,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.info_outline,
-                          color: CampusColor.pine,
-                          size: 19,
+                        CupertinoFormRow(
+                          prefix: const Text('账号'),
+                          child: TextField(
+                            controller: _account,
+                            focusNode: _accountFocus,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.username],
+                            decoration: const InputDecoration(
+                              hintText: '学号或校园账号',
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            onSubmitted: (_) => _passwordFocus.requestFocus(),
+                          ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            '登录校园账号，开启校园生活的综合收纳与管理入口。',
-                            style: const TextStyle(
-                              color: CampusColor.ink,
-                              fontSize: 12,
-                              height: 1.55,
+                        CupertinoFormRow(
+                          prefix: const Text('密码'),
+                          child: SizedBox(
+                            height: 44,
+                            child: Stack(
+                              alignment: AlignmentDirectional.centerEnd,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: 48,
+                                  ),
+                                  child: TextField(
+                                    controller: _password,
+                                    focusNode: _passwordFocus,
+                                    obscureText: _obscurePassword,
+                                    textInputAction: _captchaRequired
+                                        ? TextInputAction.next
+                                        : TextInputAction.done,
+                                    autofillHints: const [
+                                      AutofillHints.password,
+                                    ],
+                                    enableSuggestions: false,
+                                    autocorrect: false,
+                                    decoration: const InputDecoration(
+                                      hintText: '校园登录密码',
+                                      border: InputBorder.none,
+                                      isDense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                    ),
+                                    onSubmitted: (_) => _captchaRequired
+                                        ? _captchaFocus.requestFocus()
+                                        : _signIn(),
+                                  ),
+                                ),
+                                CupertinoButton(
+                                  padding: const EdgeInsets.all(6),
+                                  minimumSize: const Size(44, 44),
+                                  onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
+                                  child: Icon(
+                                    _obscurePassword
+                                        ? CupertinoIcons.eye
+                                        : CupertinoIcons.eye_slash,
+                                    size: 19,
+                                    semanticLabel: _obscurePassword
+                                        ? '显示密码'
+                                        : '隐藏密码',
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
+                        if (_captchaRequired)
+                          CupertinoTextFormFieldRow(
+                            controller: _captcha,
+                            focusNode: _captchaFocus,
+                            textInputAction: TextInputAction.done,
+                            prefix: const Text('验证码'),
+                            placeholder: '学校要求时填写',
+                            onFieldSubmitted: (_) => _signIn(),
+                          ),
                       ],
                     ),
-                  ),
-                  SizedBox(height: size.height < 700 ? 24 : 38),
-                  const Center(
-                    child: Text(
-                      '贺州学院 · 校园生活的综合收纳与管理入口',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: CampusColor.muted, fontSize: 12),
+                    if (_credentialsReady)
+                      CupertinoFormRow(
+                        prefix: Text(
+                          '记住账号密码',
+                          style: TextStyle(color: ink, fontSize: 15),
+                        ),
+                        child: CupertinoSwitch(
+                          value: _rememberCredentials,
+                          onChanged: (value) =>
+                              setState(() => _rememberCredentials = value),
+                        ),
+                      ),
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      height: 52,
+                      child: CupertinoButton.filled(
+                        onPressed: _isSubmitting ? null : _signIn,
+                        borderRadius: BorderRadius.circular(14),
+                        child: _isSubmitting
+                            ? const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  CupertinoActivityIndicator(
+                                    color: CupertinoColors.white,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text('正在登录并读取课表…'),
+                                ],
+                              )
+                            : const Text(
+                                '使用校园账号登录',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                      ),
                     ),
-                  ),
-                ],
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 16),
+                      _ErrorBanner(message: _errorMessage!),
+                    ],
+                    const SizedBox(height: 20),
+                    Text(
+                      '账号密码仅用于校园登录流程，可选择保存在设备安全存储中。',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: muted, fontSize: 12, height: 1.4),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      )),
+      ),
     );
   }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: CampusColors.resolve(
+        context,
+        CampusColors.red,
+      ).withValues(alpha: .10),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          CupertinoIcons.exclamationmark_circle_fill,
+          color: CampusColors.resolve(context, CampusColors.red),
+          size: 19,
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              style: TextStyle(
+                color: CampusColors.resolve(context, CampusColors.ink),
+                fontSize: 13,
+                height: 1.45,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
