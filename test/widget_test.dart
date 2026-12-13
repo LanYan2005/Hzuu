@@ -57,7 +57,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(0), 'TEST_STUDENT');
     await tester.enterText(find.byType(TextField).at(1), 'TEST_PASSWORD');
-    await tester.tap(find.text('使用校园账号登录'));
+    await tester.tap(find.text('登录'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('正在登录并读取课表…'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
@@ -99,7 +99,7 @@ void main() {
     await tester.pumpWidget(HzuApp(authService: _SuccessfulTestAuthService()));
 
     expect(find.text('贺州学院'), findsOneWidget);
-    expect(find.text('使用校园账号登录'), findsOneWidget);
+    expect(find.text('登录'), findsOneWidget);
     expect(find.text('先看看演示课表'), findsNothing);
     expect(find.byType(TextField), findsNWidgets(2));
     expect(find.text('账号'), findsOneWidget);

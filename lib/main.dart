@@ -8,7 +8,6 @@ import 'src/login_page.dart';
 import 'src/timetable_page.dart';
 import 'src/timetable_api.dart';
 import 'src/timetable_session.dart';
-
 void main() => runApp(HzuApp());
 
 class HzuApp extends StatefulWidget {
@@ -46,8 +45,10 @@ class _HzuAppState extends State<HzuApp> {
   Future<void> _restoreSession() async {
     try {
       final restored = await _session.restoreSession();
+      debugPrint('session restore: $restored');
       if (mounted && restored) setState(() => _signedIn = true);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('session restore error: $error');
       // A network failure leaves the saved session intact; login remains available.
     }
   }
@@ -77,6 +78,7 @@ class _HzuAppState extends State<HzuApp> {
                   onBack: () => setState(() => _showTimetable = false),
                 )
               : CampusHome(
+                  session: _session,
                   onOpenTimetable: () => setState(() => _showTimetable = true),
                   onSignOut: _signOut,
                 ))
