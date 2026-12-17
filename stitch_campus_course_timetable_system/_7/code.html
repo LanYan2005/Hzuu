@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>考试成绩 — 贺州学院</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#B91C1C',
+        'tile-emerald': '#DDF4E8',
+        'on-tile-emerald': '#003823',
+        'tile-amber': '#FFEDE5',
+        'on-tile-amber': '#532200',
+        'tile-rose': '#FFEDEB',
+        'on-tile-rose': '#591B1D',
+        'tile-sage': '#E9F4EA',
+        'on-tile-sage': '#29332C',
+        'tile-stone': '#EFEEEA',
+        'on-tile-stone': '#2F312E',
+        'light-primary': '#93000B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B91C1C',
+        'light-on-primary-container': '#FFCDC7',
+        'light-secondary': '#9B4500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD8A42',
+        'light-on-secondary-container': '#682C00',
+        'light-tertiary': '#00497F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0061A6',
+        'light-on-tertiary-container': '#C1DBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FAF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FAF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F0',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#E9E8E4',
+        'light-surface-container-highest': '#E3E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDAD6',
+        'light-on-surface-variant': '#5B403D',
+        'light-outline': '#8F6F6C',
+        'light-outline-variant': '#E4BEB9',
+        'light-inverse-surface': '#2F312E',
+        'light-inverse-on-surface': '#F2F1ED',
+        'light-inverse-primary': '#FFB4AB',
+        'dark-primary': '#FFB4AB',
+        'dark-on-primary': '#690005',
+        'dark-primary-container': '#B91C1C',
+        'dark-on-primary-container': '#FFCDC7',
+        'dark-secondary': '#FFB68E',
+        'dark-on-secondary': '#532200',
+        'dark-secondary-container': '#AB4C00',
+        'dark-on-secondary-container': '#FFE2D5',
+        'dark-tertiary': '#A0CAFF',
+        'dark-on-tertiary': '#003259',
+        'dark-tertiary-container': '#0061A6',
+        'dark-on-tertiary-container': '#C1DBFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2DF',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383937',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#292A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2DF',
+        'dark-surface-variant': '#5B403D',
+        'dark-on-surface-variant': '#E4BEB9',
+        'dark-outline': '#AB8985',
+        'dark-outline-variant': '#5B403D',
+        'dark-inverse-surface': '#E3E2DF',
+        'dark-inverse-on-surface': '#2F312E',
+        'dark-inverse-primary': '#B91C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '13px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Manrope:wght@500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background-color: rgba(27, 28, 26, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin pt-gutter-md pb-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm mb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../campus-home/CampusHome.html" aria-label="返回首页" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <div>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">2026 秋季学期 · 贺州学院</p>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">考试成绩</h1>
+          </div>
+        </div>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-tile-emerald text-on-tile-emerald font-body text-label-sm tabular-nums" data-design-text-token="label-sm">已出 6 门</span>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="flex items-center gap-gutter-sm pb-gutter-xs">
+        <button type="button" data-filter="all" aria-pressed="true" class="grade-filter px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-body text-label-md transition-colors duration-state-change ease-state-change">
+          全部
+        </button>
+        <button type="button" data-filter="required" aria-pressed="false" class="grade-filter px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container font-body text-label-md transition-colors duration-state-change ease-state-change">
+          专业与基础
+        </button>
+        <button type="button" data-filter="general" aria-pressed="false" class="grade-filter px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container font-body text-label-md transition-colors duration-state-change ease-state-change">
+          通识与体育
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-md pb-section flex flex-col gap-gutter-lg">
+
+      <!-- GPA Summary Card -->
+      <article class="p-gutter-lg rounded-md bg-light-primary text-light-on-primary grid grid-cols-3 gap-gutter-sm text-center">
+        <div>
+          <p class="font-body text-label-sm text-light-on-primary opacity-80" data-design-text-token="label-sm">平均绩点</p>
+          <p class="font-headline text-headline-lg text-light-on-primary tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">3.76</p>
+        </div>
+        <div class="border-x border-light-on-primary/20">
+          <p class="font-body text-label-sm text-light-on-primary opacity-80" data-design-text-token="label-sm">加权均分</p>
+          <p class="font-headline text-headline-lg text-light-on-primary tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">88.5</p>
+        </div>
+        <div>
+          <p class="font-body text-label-sm text-light-on-primary opacity-80" data-design-text-token="label-sm">已获学分</p>
+          <p class="font-headline text-headline-lg text-light-on-primary tabular-nums mt-gutter-xs" data-design-text-token="headline-lg">15.5</p>
+        </div>
+      </article>
+
+      <!-- Grade List -->
+      <section aria-label="各科成绩列表" id="grade-list" class="flex flex-col gap-gutter-md">
+        <!-- Populated by script -->
+      </section>
+
+    </main>
+
+    <!-- Grade Breakdown Modal -->
+    <dialog id="grade-detail-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="grade-modal-title" class="w-full max-w-sm rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-gutter-xl m-auto">
+      <header class="flex items-start justify-between gap-gutter-md mb-gutter-lg">
+        <div>
+          <h2 id="grade-modal-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">线性代数</h2>
+          <p id="grade-modal-meta" class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">公共基础 · 3.0 学分 · 王建国 教授</p>
+        </div>
+        <button id="close-grade-modal-btn" type="button" aria-label="关闭" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-gutter-sm mb-gutter-xl">
+        <div class="p-gutter-md rounded-md bg-light-surface-container-low flex items-center justify-between">
+          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">平时成绩（30%）</span>
+          <span id="grade-modal-usual" class="font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">95</span>
+        </div>
+        <div class="p-gutter-md rounded-md bg-light-surface-container-low flex items-center justify-between">
+          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">期末卷面（70%）</span>
+          <span id="grade-modal-final" class="font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">91</span>
+        </div>
+        <div class="p-gutter-md rounded-md bg-tile-emerald text-on-tile-emerald flex items-center justify-between">
+          <span class="font-headline text-title-sm text-on-tile-emerald" data-design-text-token="title-sm">总评成绩 / 绩点</span>
+          <span id="grade-modal-total" class="font-mono text-title-md text-on-tile-emerald tabular-nums" data-design-text-token="title-md">92 分 · 4.0</span>
+        </div>
+      </div>
+
+      <footer class="flex justify-end">
+        <button id="confirm-grade-modal-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary">
+          <span class="font-headline text-label-lg" data-design-text-token="label-lg">知道了</span>
+        </button>
+      </footer>
+    </dialog>
+
+  </div>
+
+  <script>
+    (function () {
+      const GRADES = [
+        {
+          id: 'la',
+          name: '线性代数',
+          category: 'required',
+          meta: '公共基础 · 3.0 学分 · 王建国 教授',
+          score: 92,
+          gpa: '4.0',
+          usual: 95,
+          final: 91,
+          level: '优秀',
+          badgeClass: 'bg-tile-emerald text-on-tile-emerald'
+        },
+        {
+          id: 'net',
+          name: '计算机网络（实验）',
+          category: 'required',
+          meta: '专业必修 · 3.5 学分 · 李明哲 教授',
+          score: 89,
+          gpa: '3.7',
+          usual: 90,
+          final: 88,
+          level: '良好',
+          badgeClass: 'bg-tile-sage text-on-tile-sage'
+        },
+        {
+          id: 'ds-mid',
+          name: '离散数学',
+          category: 'required',
+          meta: '专业必修 · 3.0 学分 · 陈志远 副教授',
+          score: 87,
+          gpa: '3.5',
+          usual: 88,
+          final: 87,
+          level: '良好',
+          badgeClass: 'bg-tile-sage text-on-tile-sage'
+        },
+        {
+          id: 'eng',
+          name: '大学学术英语',
+          category: 'general',
+          meta: '通识必修 · 2.0 学分 · 赵敏 讲师',
+          score: 86,
+          gpa: '3.5',
+          usual: 90,
+          final: 84,
+          level: '良好',
+          badgeClass: 'bg-tile-amber text-on-tile-amber'
+        },
+        {
+          id: 'pe',
+          name: '羽毛球专项',
+          category: 'general',
+          meta: '体育必修 · 1.0 学分 · 张磊 讲师',
+          score: 90,
+          gpa: '4.0',
+          usual: 92,
+          final: 89,
+          level: '优秀',
+          badgeClass: 'bg-tile-emerald text-on-tile-emerald'
+        },
+        {
+          id: 'art',
+          name: '中国建筑史',
+          category: 'general',
+          meta: '人文选修 · 2.0 学分 · 周清扬 教授',
+          score: 88,
+          gpa: '3.7',
+          usual: 91,
+          final: 87,
+          level: '良好',
+          badgeClass: 'bg-tile-stone text-on-tile-stone'
+        }
+      ];
+
+      let currentFilter = 'all';
+      const listEl = document.getElementById('grade-list');
+      const modal = document.getElementById('grade-detail-modal');
+
+      function renderGrades() {
+        const items = currentFilter === 'all' ? GRADES : GRADES.filter(g => g.category === currentFilter);
+        listEl.innerHTML = '';
+        items.forEach(function (g) {
+          const card = document.createElement('article');
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.className = 'p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-gutter-md cursor-pointer transition-transform duration-state-change ease-state-change active:scale-[0.99]';
+          card.innerHTML =
+            '<div>' +
+              '<div class="flex items-center gap-gutter-sm">' +
+                '<h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">' + g.name + '</h3>' +
+                '<span class="px-gutter-sm py-gutter-xs rounded-full ' + g.badgeClass + ' font-body text-label-sm" data-design-text-token="label-sm">' + g.level + '</span>' +
+              '</div>' +
+              '<p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">' + g.meta + '</p>' +
+            '</div>' +
+            '<div class="text-right shrink-0">' +
+              '<p class="font-headline text-headline-lg text-light-primary tabular-nums" data-design-text-token="headline-lg">' + g.score + '</p>' +
+              '<p class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">绩点 ' + g.gpa + '</p>' +
+            '</div>';
+
+          card.addEventListener('click', function () {
+            document.getElementById('grade-modal-title').textContent = g.name;
+            document.getElementById('grade-modal-meta').textContent = g.meta;
+            document.getElementById('grade-modal-usual').textContent = g.usual + ' 分';
+            document.getElementById('grade-modal-final').textContent = g.final + ' 分';
+            document.getElementById('grade-modal-total').textContent = g.score + ' 分 · GPA ' + g.gpa;
+            modal.showModal();
+          });
+          listEl.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('.grade-filter').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.grade-filter').forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'grade-filter px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-body text-label-md transition-colors duration-state-change ease-state-change'
+              : 'grade-filter px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container font-body text-label-md transition-colors duration-state-change ease-state-change';
+          });
+          renderGrades();
+        });
+      });
+
+      document.getElementById('close-grade-modal-btn').addEventListener('click', function () { modal.close(); });
+      document.getElementById('confirm-grade-modal-btn').addEventListener('click', function () { modal.close(); });
+
+      renderGrades();
+    })();
+  </script>
+
+
+</body></html>

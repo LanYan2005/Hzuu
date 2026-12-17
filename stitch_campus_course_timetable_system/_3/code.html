@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日课程日程 — 贺州学院</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#B91C1C',
+        'tile-emerald': '#DDF4E8',
+        'on-tile-emerald': '#003823',
+        'tile-amber': '#FFEDE5',
+        'on-tile-amber': '#532200',
+        'tile-rose': '#FFEDEB',
+        'on-tile-rose': '#591B1D',
+        'tile-sage': '#E9F4EA',
+        'on-tile-sage': '#29332C',
+        'tile-stone': '#EFEEEA',
+        'on-tile-stone': '#2F312E',
+        'light-primary': '#93000B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B91C1C',
+        'light-on-primary-container': '#FFCDC7',
+        'light-secondary': '#9B4500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD8A42',
+        'light-on-secondary-container': '#682C00',
+        'light-tertiary': '#00497F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0061A6',
+        'light-on-tertiary-container': '#C1DBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FAF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FAF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F0',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#E9E8E4',
+        'light-surface-container-highest': '#E3E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDAD6',
+        'light-on-surface-variant': '#5B403D',
+        'light-outline': '#8F6F6C',
+        'light-outline-variant': '#E4BEB9',
+        'light-inverse-surface': '#2F312E',
+        'light-inverse-on-surface': '#F2F1ED',
+        'light-inverse-primary': '#FFB4AB',
+        'dark-primary': '#FFB4AB',
+        'dark-on-primary': '#690005',
+        'dark-primary-container': '#B91C1C',
+        'dark-on-primary-container': '#FFCDC7',
+        'dark-secondary': '#FFB68E',
+        'dark-on-secondary': '#532200',
+        'dark-secondary-container': '#AB4C00',
+        'dark-on-secondary-container': '#FFE2D5',
+        'dark-tertiary': '#A0CAFF',
+        'dark-on-tertiary': '#003259',
+        'dark-tertiary-container': '#0061A6',
+        'dark-on-tertiary-container': '#C1DBFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2DF',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383937',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#292A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2DF',
+        'dark-surface-variant': '#5B403D',
+        'dark-on-surface-variant': '#E4BEB9',
+        'dark-outline': '#AB8985',
+        'dark-outline-variant': '#5B403D',
+        'dark-inverse-surface': '#E3E2DF',
+        'dark-inverse-on-surface': '#2F312E',
+        'dark-inverse-primary': '#B91C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '13px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Manrope:wght@500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background-color: rgba(27, 28, 26, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header + View Switcher -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin pt-gutter-md pb-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../campus-home/CampusHome.html" aria-label="返回首页" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <div>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">2026 秋季学期 · 第 12 周</p>
+            <div class="flex items-center gap-gutter-sm">
+              <h1 id="day-heading" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">今日日程</h1>
+              <span id="day-date-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-tile-emerald text-on-tile-emerald font-body text-label-sm tabular-nums" data-design-text-token="label-sm">12月9日 周三</span>
+            </div>
+          </div>
+        </div>
+        <span id="day-count-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-body text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">共 3 节</span>
+      </div>
+
+      <!-- Segmented View Switcher -->
+      <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant mb-gutter-sm">
+        <a href="../weekly-schedule/WeeklySchedule.html" class="py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface text-center font-body text-label-md">
+          周课表
+        </a>
+        <a href="../daily-schedule/DailySchedule.html" class="py-gutter-xs rounded-full bg-light-primary text-light-on-primary text-center font-headline text-label-md">
+          今日日程
+        </a>
+        <a href="../course-management/CourseManagement.html" class="py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface text-center font-body text-label-md">
+          全部课程
+        </a>
+      </div>
+
+      <!-- 7-Day Selector Strip -->
+      <div class="grid grid-cols-7 gap-gutter-xs" id="day-selector">
+        <button type="button" data-day="mon" class="day-pill py-gutter-xs rounded-sm text-center bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">
+          <p class="font-headline text-label-sm" data-design-text-token="label-sm">一</p>
+          <p class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">07</p>
+        </button>
+        <button type="button" data-day="tue" class="day-pill py-gutter-xs rounded-sm text-center bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">
+          <p class="font-headline text-label-sm" data-design-text-token="label-sm">二</p>
+          <p class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">08</p>
+        </button>
+        <button type="button" data-day="wed" class="day-pill py-gutter-xs rounded-sm text-center bg-light-primary text-light-on-primary">
+          <p class="font-headline text-label-sm" data-design-text-token="label-sm">三</p>
+          <p class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">09</p>
+        </button>
+        <button type="button" data-day="thu" class="day-pill py-gutter-xs rounded-sm text-center bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">
+          <p class="font-headline text-label-sm" data-design-text-token="label-sm">四</p>
+          <p class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">10</p>
+        </button>
+        <button type="button" data-day="fri" class="day-pill py-gutter-xs rounded-sm text-center bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">
+          <p class="font-headline text-label-sm" data-design-text-token="label-sm">五</p>
+          <p class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">11</p>
+        </button>
+        <button type="button" data-day="sat" class="day-pill py-gutter-xs rounded-sm text-center bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">
+          <p class="font-headline text-label-sm" data-design-text-token="label-sm">六</p>
+          <p class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">12</p>
+        </button>
+        <button type="button" data-day="sun" class="day-pill py-gutter-xs rounded-sm text-center bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">
+          <p class="font-headline text-label-sm" data-design-text-token="label-sm">日</p>
+          <p class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">13</p>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Daily Timeline -->
+    <main class="flex-1 px-page-margin pt-gutter-md pb-section flex flex-col gap-gutter-lg">
+
+      <!-- Upcoming Highlight Card -->
+      <article id="next-highlight-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-lg rounded-md bg-tile-amber text-on-tile-amber border border-light-outline-variant">
+        <div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-on-tile-amber" aria-hidden="true">notifications_active</span>
+            <span class="font-headline text-label-md text-on-tile-amber" data-design-text-token="label-md">下一节课 · 14:00 开始</span>
+          </div>
+          <span class="font-mono text-mono-sm text-on-tile-amber tabular-nums" data-design-text-token="mono-sm">第 5–6 节</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-on-tile-amber mb-gutter-xs" data-design-text-token="headline-md">操作系统实验</h2>
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-md text-on-tile-amber" aria-hidden="true">location_on</span>
+            <span class="font-body text-body-sm text-on-tile-amber" data-design-text-token="body-sm">理学楼 B102 机房</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-md text-on-tile-amber" aria-hidden="true">person</span>
+            <span class="font-body text-body-sm text-on-tile-amber" data-design-text-token="body-sm">林文静 副教授</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Chronological Class List -->
+      <section aria-label="当日课程时间轴" class="flex flex-col gap-gutter-md" id="daily-timeline">
+        <!-- Populated by script -->
+      </section>
+
+    </main>
+
+    <!-- Course Detail Modal -->
+    <dialog id="daily-detail-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="daily-modal-title" aria-describedby="daily-modal-meta" class="w-full max-w-sm rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-gutter-xl m-auto">
+      <header class="flex items-start justify-between gap-gutter-md mb-gutter-lg">
+        <div>
+          <h2 id="daily-modal-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">操作系统实验</h2>
+          <p id="daily-modal-meta" class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">实验实践 · 1.0 学分 · 第 5–14 周</p>
+        </div>
+        <button id="close-daily-modal-btn" type="button" aria-label="关闭弹窗" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-gutter-md mb-gutter-xl">
+        <div class="flex items-center gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">schedule</span>
+          <div>
+            <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">上课时间</p>
+            <p id="daily-modal-time" class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">周三 第 5–6 节 · 14:00–15:35</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">location_on</span>
+          <div>
+            <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">上课地点</p>
+            <p id="daily-modal-room" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">理学楼 B102 机房</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">person</span>
+          <div>
+            <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">任课教师</p>
+            <p id="daily-modal-teacher" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">林文静 副教授</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm">
+        <button id="confirm-daily-modal-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="font-headline text-label-lg" data-design-text-token="label-lg">知道了</span>
+        </button>
+      </footer>
+    </dialog>
+
+  </div>
+
+  <script>
+    (function () {
+      const SCHEDULE = {
+        mon: {
+          label: '12月7日 周一',
+          heading: '周一日程',
+          classes: [
+            { title: '数据结构与算法', meta: '专业必修 · 4.0 学分 · 第 1–16 周', periods: '1–2 节', start: '08:00', end: '09:35', room: '第三教学楼 204', teacher: '陈志远 副教授', status: '上午', tileBg: 'bg-tile-emerald', tileText: 'text-on-tile-emerald' },
+            { title: '线性代数', meta: '公共基础 · 3.0 学分 · 第 1–16 周', periods: '5–6 节', start: '14:00', end: '15:35', room: '主楼 108', teacher: '王建国 教授', status: '下午', tileBg: 'bg-tile-sage', tileText: 'text-on-tile-sage' }
+          ]
+        },
+        tue: {
+          label: '12月8日 周二',
+          heading: '周二日程',
+          classes: [
+            { title: '操作系统原理', meta: '专业必修 · 3.5 学分 · 第 1–16 周', periods: '3–4 节', start: '10:00', end: '11:35', room: '理学楼 B102', teacher: '林文静 副教授', status: '上午', tileBg: 'bg-tile-amber', tileText: 'text-on-tile-amber' },
+            { title: '羽毛球专项', meta: '体育必修 · 1.0 学分 · 第 1–16 周', periods: '7–8 节', start: '15:55', end: '17:30', room: '综合体育馆 2F', teacher: '张磊 讲师', status: '下午', tileBg: 'bg-tile-stone', tileText: 'text-on-tile-stone' }
+          ]
+        },
+        wed: {
+          label: '12月9日 周三',
+          heading: '今日日程',
+          classes: [
+            { title: '大学学术英语', meta: '通识必修 · 2.0 学分 · 第 1–16 周', periods: '1–2 节', start: '08:00', end: '09:35', room: '外语楼 305', teacher: '赵敏 讲师', status: '已结束', tileBg: 'bg-tile-rose', tileText: 'text-on-tile-rose' },
+            { title: '操作系统实验', meta: '实验实践 · 1.0 学分 · 第 5–14 周', periods: '5–6 节', start: '14:00', end: '15:35', room: '理学楼 B102 机房', teacher: '林文静 副教授', status: '下一节', tileBg: 'bg-tile-amber', tileText: 'text-on-tile-amber' },
+            { title: '中国建筑史（晚课）', meta: '人文选修 · 2.0 学分 · 第 3–14 周', periods: '9–10 节', start: '19:00', end: '20:35', room: '第一教学楼 阶梯1', teacher: '周清扬 教授', status: '晚间', tileBg: 'bg-tile-stone', tileText: 'text-on-tile-stone' }
+          ]
+        },
+        thu: {
+          label: '12月10日 周四',
+          heading: '周四日程',
+          classes: [
+            { title: '数据结构实验', meta: '实验实践 · 1.0 学分 · 第 2–16 周', periods: '3–4 节', start: '10:00', end: '11:35', room: '信息实验楼 B302', teacher: '陈志远 副教授', status: '上午', tileBg: 'bg-tile-emerald', tileText: 'text-on-tile-emerald' },
+            { title: '计算机网络', meta: '专业必修 · 3.5 学分 · 第 1–16 周', periods: '7–8 节', start: '15:55', end: '17:30', room: '第二教学楼 401', teacher: '李明哲 教授', status: '下午', tileBg: 'bg-tile-rose', tileText: 'text-on-tile-rose' }
+          ]
+        },
+        fri: {
+          label: '12月11日 周五',
+          heading: '周五日程',
+          classes: [
+            { title: '线性代数习题课', meta: '公共基础 · 辅导 · 第 1–16 周', periods: '1–2 节', start: '08:00', end: '09:35', room: '主楼 108', teacher: '王建国 教授', status: '上午', tileBg: 'bg-tile-sage', tileText: 'text-on-tile-sage' },
+            { title: '计算机网络', meta: '专业必修 · 3.5 学分 · 第 1–16 周', periods: '5–6 节', start: '14:00', end: '15:35', room: '第二教学楼 401', teacher: '李明哲 教授', status: '下午', tileBg: 'bg-tile-rose', tileText: 'text-on-tile-rose' },
+            { title: '创新创业实务（晚课）', meta: '通识选修 · 2.0 学分 · 第 4–15 周', periods: '9–11 节', start: '19:00', end: '21:30', room: '创客中心 201', teacher: '刘洋 讲师', status: '晚间', tileBg: 'bg-tile-amber', tileText: 'text-on-tile-amber' }
+          ]
+        },
+        sat: {
+          label: '12月12日 周六',
+          heading: '周六日程',
+          classes: [
+            { title: 'Python 数据分析', meta: '专业选修 · 2.0 学分 · 第 1–12 周', periods: '3–4 节', start: '10:00', end: '11:35', room: '实训楼 402', teacher: '黄晓明 副教授', status: '周末', tileBg: 'bg-tile-emerald', tileText: 'text-on-tile-emerald' }
+          ]
+        },
+        sun: {
+          label: '12月13日 周日',
+          heading: '周日日程',
+          classes: [
+            { title: '大学生职业规划（晚课）', meta: '公共必修 · 1.0 学分 · 第 6–14 周', periods: '9–10 节', start: '19:00', end: '20:35', room: '第一教学楼 阶梯2', teacher: '吴芳 讲师', status: '晚间', tileBg: 'bg-tile-sage', tileText: 'text-on-tile-sage' }
+          ]
+        }
+      };
+
+      const timelineEl = document.getElementById('daily-timeline');
+      const headingEl = document.getElementById('day-heading');
+      const dateBadgeEl = document.getElementById('day-date-badge');
+      const countBadgeEl = document.getElementById('day-count-badge');
+      const highlightCardEl = document.getElementById('next-highlight-card');
+      const detailModal = document.getElementById('daily-detail-modal');
+
+      function openDetail(item, dayLabel) {
+        document.getElementById('daily-modal-title').textContent = item.title;
+        document.getElementById('daily-modal-meta').textContent = item.meta;
+        document.getElementById('daily-modal-time').textContent = dayLabel.split(' ')[1] + ' 第 ' + item.periods + ' · ' + item.start + '–' + item.end;
+        document.getElementById('daily-modal-room').textContent = item.room;
+        document.getElementById('daily-modal-teacher').textContent = item.teacher;
+        detailModal.showModal();
+      }
+
+      function renderDay(dayKey) {
+        const data = SCHEDULE[dayKey];
+        if (!data) return;
+
+        headingEl.textContent = data.heading;
+        dateBadgeEl.textContent = data.label;
+        countBadgeEl.textContent = '共 ' + data.classes.length + ' 节';
+        highlightCardEl.hidden = dayKey !== 'wed';
+
+        timelineEl.innerHTML = '';
+        data.classes.forEach(function (item) {
+          const row = document.createElement('div');
+          row.className = 'grid gap-gutter-sm items-stretch';
+          row.style.gridTemplateColumns = '62px minmax(0, 1fr)';
+
+          const timeCol = document.createElement('div');
+          timeCol.className = 'flex flex-col justify-center items-end pr-gutter-xs border-r border-light-outline-variant';
+          timeCol.innerHTML =
+            '<span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">' + item.start + '</span>' +
+            '<span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">' + item.end + '</span>' +
+            '<span class="font-body text-label-sm text-light-on-surface-variant mt-gutter-xs" data-design-text-token="label-sm">' + item.periods + '</span>';
+
+          const card = document.createElement('div');
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.className = 'p-gutter-md rounded-md ' + item.tileBg + ' ' + item.tileText + ' border border-light-outline-variant/60 flex flex-col gap-gutter-sm text-left cursor-pointer transition-transform duration-state-change ease-state-change active:scale-[0.98]';
+
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-gutter-sm">' +
+              '<h3 class="font-headline text-title-md ' + item.tileText + '" data-design-text-token="title-md">' + item.title + '</h3>' +
+              '<span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/80 text-light-on-surface font-body text-label-sm shrink-0" data-design-text-token="label-sm">' + item.status + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-gutter-md">' +
+              '<div class="flex items-center gap-gutter-xs">' +
+                '<span class="material-symbols-outlined text-body-md ' + item.tileText + '" aria-hidden="true">location_on</span>' +
+                '<span class="font-body text-body-sm ' + item.tileText + '" data-design-text-token="body-sm">' + item.room + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-gutter-xs">' +
+                '<span class="material-symbols-outlined text-body-md ' + item.tileText + '" aria-hidden="true">person</span>' +
+                '<span class="font-body text-body-sm ' + item.tileText + '" data-design-text-token="body-sm">' + item.teacher + '</span>' +
+              '</div>' +
+            '</div>';
+
+          card.addEventListener('click', function () {
+            openDetail(item, data.label);
+          });
+
+          row.appendChild(timeCol);
+          row.appendChild(card);
+          timelineEl.appendChild(row);
+        });
+      }
+
+      document.querySelectorAll('.day-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const dayKey = pill.getAttribute('data-day');
+          document.querySelectorAll('.day-pill').forEach(function (p) {
+            const active = p === pill;
+            p.className = active
+              ? 'day-pill py-gutter-xs rounded-sm text-center bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change'
+              : 'day-pill py-gutter-xs rounded-sm text-center bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change';
+          });
+          renderDay(dayKey);
+        });
+      });
+
+      document.getElementById('close-daily-modal-btn').addEventListener('click', function () { detailModal.close(); });
+      document.getElementById('confirm-daily-modal-btn').addEventListener('click', function () { detailModal.close(); });
+
+      renderDay('wed');
+    })();
+  </script>
+
+
+</body></html>

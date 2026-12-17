@@ -1,4 +1,3 @@
-# Miscellaneous
 *.class
 *.log
 *.pyc
@@ -12,35 +11,46 @@
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# IntelliJ / Android Studio
 *.iml
 *.ipr
 *.iws
 .idea/
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# Build outputs
+/build/
+/app/build/
+/coverage/
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# Flutter legacy leftovers
 .dart_tool/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
-/coverage/
+**/doc/api/
 
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+# Migration scratch
+.migration-dump/
 .alma-snapshots
+
+build-out.txt
+*.apk
+*.log
+
+# Local debug / probe artifacts (keep API docs)
+docs/*.png
+docs/*.xml
+docs/*.html
+docs/*.txt
+docs/*.js
+docs/*.py
+docs/*.sh
+docs/*.dart
+docs/installed-base.apk
+docs/._*
+

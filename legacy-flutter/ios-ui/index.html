@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>iOS UI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5.5 9v12h13V9M9.5 21v-8h5v8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18M8 2v6M16 9v6M10 16v6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9.5 3 .6-1h3.8l.6 3 2 .8 2.6-1.6 2.2 3.2-2 2.2.2 2.3 2.4 1.7-1.5 3.6-3-.3-1.7 1.5-.4 3.1h-4l-.7-2.8-2.1-.9-2.6 1.5-2.3-3.2 2-2.2-.2-2.4L1 9.9l1.6-3.5 2.9.3 1.8-1.5L7.8 3Z" transform="translate(1 0) scale(.93)"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 8H4v13h16V8h-3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM20 2v4m-2-2h4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 7-3 10h18c0-3-3-2-3-10M9 21h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-9 9H5l-4 3 2-7a9 9 0 1 1 18-5Z"/><path d="M7 10h10M7 14h6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4M10 5h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/></symbol>
+  </defs></svg>
+
+  <main id="app-window" class="app-window" aria-label="iOS 风格控制面板">
+    <aside class="sidebar" aria-label="侧栏导航">
+      <div class="sidebar-brand drag-zone">Qimgui</div>
+      <nav class="sidebar-nav" aria-label="页面"></nav>
+      <div class="sidebar-foot"><span class="status-dot"></span> iOS UI <span>1.0</span></div>
+    </aside>
+    <div class="window-body">
+      <header class="title-bar drag-zone">
+        <button id="back-button" class="back-button" aria-label="返回组件页" hidden><svg class="icon"><use href="#i-chevron"/></svg><span>组件</span></button>
+        <span class="compact-title" id="compact-title">概览</span>
+        <span class="drag-handle" aria-hidden="true"></span>
+        <button id="minimize-button" class="minimize-button" title="收起为悬浮球" aria-label="收起窗口"><svg class="icon"><use href="#i-down"/></svg></button>
+      </header>
+      <div id="page-scroll" class="page-scroll">
+        <div id="page-content" class="page-content"></div>
+      </div>
+      <nav class="tab-bar" aria-label="底部导航"></nav>
+    </div>
+    <div class="island-anchor"><div id="island" class="island" role="status" aria-live="polite" aria-atomic="true"><div class="island-surface"></div><div class="island-content"><svg class="icon"><use href="#i-check"/></svg><span></span></div></div></div>
+    <button id="resize-handle" class="resize-handle" title="拖动调整大小" aria-label="调整窗口大小"></button>
+    <div id="modal-layer" class="modal-layer" hidden></div>
+  </main>
+
+  <button id="floating-orb" class="floating-orb" aria-label="展开控制面板" title="展开控制面板" hidden><span></span></button>
+  <script src="motion.js"></script>
+  <script src="toast.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

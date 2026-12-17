@@ -2,6 +2,8 @@
 
 来源：`authserver.hzxy.edu.cn_2026_11_29_09_09_31.har`。此处只记接口与字段结构，不包含用户账号、Cookie、认证票据或真实课表内容。
 
+> 考试时间 / 成绩 / 空教室 / 教务通知的 HAR 对照与接入顺序，见 [`campus-services-api.md`](./campus-services-api.md)。
+
 ## HAR 中观察到的流程
 
 1. CAS 登录入口：`GET https://authserver.hzxy.edu.cn/authserver/login`，页面表单包含 `username`、`password`、`lt`、`execution` 等字段。
