@@ -50,6 +50,7 @@ import com.hzuu.hzu_timetable.data.model.EmptyRoomItem
 import com.hzuu.hzu_timetable.data.model.EmptyRoomQuery
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -59,12 +60,13 @@ fun EmptyRoomsScreen(
     onBack: () -> Unit,
     onSignOut: () -> Unit,
 ) {
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
     val scope = rememberCoroutineScope()
 
     var campusId by remember { mutableStateOf("2") }
@@ -156,7 +158,7 @@ fun EmptyRoomsScreen(
                     )
                 }
                 TextButton(onClick = onSignOut) {
-                    Text("退出", color = CampusColors.danger, fontSize = 13.sp)
+                    Text("退出", color = c.danger, fontSize = 13.sp)
                 }
             }
         }
@@ -209,9 +211,9 @@ fun EmptyRoomsScreen(
                         "本周",
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(CampusColors.badgeBg)
+                            .background(c.badgeBg)
                             .padding(horizontal = 8.dp, vertical = 3.dp),
-                        color = CampusColors.badgeFg,
+                        color = c.badgeFg,
                         fontSize = 11.sp,
                     )
                 }
@@ -260,7 +262,7 @@ fun EmptyRoomsScreen(
                 onClick = { search(reset = true) },
                 enabled = !loading,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = CampusColors.primary),
+                colors = ButtonDefaults.buttonColors(containerColor = c.primaryFill),
                 shape = RoundedCornerShape(12.dp),
             ) {
                 if (loading) {
@@ -302,7 +304,7 @@ fun EmptyRoomsScreen(
                         ) {
                             Text(
                                 if (loadingMore) "加载中…" else "加载更多",
-                                color = CampusColors.primary,
+                                color = c.primary,
                             )
                         }
                     }
@@ -321,15 +323,17 @@ private fun FilterChip(
     ink: Color,
     onClick: () -> Unit,
 ) {
+    val c = campusPalette()
+
     Text(
         text = label,
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
             .clickable(onClick = onClick)
-            .background(if (selected) CampusColors.primary else Color.Transparent)
+            .background(if (selected) c.primaryFill else Color.Transparent)
             .border(
                 1.dp,
-                if (selected) CampusColors.primary else outline.copy(alpha = 0.6f),
+                if (selected) c.primaryFill else outline.copy(alpha = 0.6f),
                 RoundedCornerShape(999.dp),
             )
             .padding(horizontal = 12.dp, vertical = 6.dp),

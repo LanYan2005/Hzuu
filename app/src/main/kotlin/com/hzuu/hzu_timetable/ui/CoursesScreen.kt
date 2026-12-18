@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CoursePalette
 
 private enum class CourseFilter { All, Practice, Theory }
@@ -51,12 +52,13 @@ fun CoursesScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var filter by remember { mutableStateOf(CourseFilter.All) }
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
 
     LaunchedEffect(repository) {
         loading = true
@@ -98,7 +100,7 @@ fun CoursesScreen(
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onSignOut) {
-                        Text("退出", color = CampusColors.danger, fontSize = 13.sp)
+                        Text("退出", color = c.danger, fontSize = 13.sp)
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -135,7 +137,7 @@ fun CoursesScreen(
         when {
             loading && week == null -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = CampusColors.primary)
+                    CircularProgressIndicator(color = c.primary)
                 }
             }
             error != null && week == null -> {
@@ -228,17 +230,19 @@ private fun FilterChip(
     ink: Color,
     onClick: () -> Unit,
 ) {
+    val c = campusPalette()
+
     Text(
         text = label,
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
             .clickable(onClick = onClick)
             .background(
-                if (selected) CampusColors.primary else Color.Transparent,
+                if (selected) c.primaryFill else Color.Transparent,
             )
             .border(
                 1.dp,
-                if (selected) CampusColors.primary else outline.copy(alpha = 0.6f),
+                if (selected) c.primaryFill else outline.copy(alpha = 0.6f),
                 RoundedCornerShape(999.dp),
             )
             .padding(horizontal = 12.dp, vertical = 6.dp),

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 
 enum class CampusTab { Home, Week, Notices }
 
@@ -51,10 +52,11 @@ fun CampusShell(
     onSignOut: () -> Unit,
 ) {
     var overlay by remember { mutableStateOf<CampusOverlay?>(null) }
-    val dark = isSystemInDarkTheme()
-    val barBg = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
+    val c = campusPalette()
+    val dark = c.isDark
+    val barBg = c.surfaceLowest
+    val outline = c.outlineVariant
+    val muted = c.muted
 
     // 系统返回：先关二级页，再回首页，避免直接退出 App。
     BackHandler(enabled = overlay != null) {
@@ -124,7 +126,7 @@ fun CampusShell(
                         selected = tab == CampusTab.Home,
                         selectedIcon = Icons.Filled.Home,
                         unselectedIcon = Icons.Outlined.Home,
-                        active = CampusColors.primary,
+                        active = c.primary,
                         inactive = muted,
                         onClick = { onTabChange(CampusTab.Home) },
                     )
@@ -133,7 +135,7 @@ fun CampusShell(
                         selected = tab == CampusTab.Week,
                         selectedIcon = Icons.Filled.CalendarViewWeek,
                         unselectedIcon = Icons.Outlined.CalendarViewWeek,
-                        active = CampusColors.primary,
+                        active = c.primary,
                         inactive = muted,
                         onClick = { onTabChange(CampusTab.Week) },
                     )
@@ -142,7 +144,7 @@ fun CampusShell(
                         selected = tab == CampusTab.Notices,
                         selectedIcon = Icons.Filled.Notifications,
                         unselectedIcon = Icons.Outlined.Notifications,
-                        active = CampusColors.primary,
+                        active = c.primary,
                         inactive = muted,
                         onClick = { onTabChange(CampusTab.Notices) },
                     )

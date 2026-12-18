@@ -9,7 +9,7 @@ description: "A calm, warm-paper mobile design system for Hezhou University stud
 
 ## Colors
 
-The palette anchors on a warm paper ground (`#FAF9F5`) that reduces glare during early-morning and late-night schedule checks. Academic crimson (`#93000B` / `#B91C1C`) echoes the Hezhou University emblem for primary actions, active tabs, and today's column, while warm amber (`#9B4500`) highlights upcoming classes and exam reminders. Course tiles use soft, distinct tonal fills paired with deep ink text so each subject is recognizable at a glance while maintaining WCAG AA contrast.
+The palette anchors on a warm paper ground (`#FAF9F5`) in light mode and a warm obsidian charcoal (`#121412`) in dark mode, reducing glare during early-morning and late-night schedule checks. Academic crimson (`#93000B` / `#B91C1C` in light mode; `#FFB4AB` / `#B91C1C` in dark mode) echoes the Hezhou University emblem for primary actions, active tabs, and today's column, while warm amber highlights upcoming classes and exam reminders. Course and service tiles use soft pastel fills in light mode and deep muted tonal fills (`dark-tile-*`) paired with high-contrast tinted ink (`dark-on-tile-*`) in dark mode so each subject stays recognizable without harsh glare.
 
 ```yaml
 colors:
@@ -24,6 +24,16 @@ colors:
   on-tile-sage: "#29332C"
   tile-stone: "#EFEEEA"
   on-tile-stone: "#2F312E"
+  dark-tile-emerald: "#152E24"
+  dark-on-tile-emerald: "#A8E5C7"
+  dark-tile-amber: "#342117"
+  dark-on-tile-amber: "#FFD3B8"
+  dark-tile-rose: "#361D20"
+  dark-on-tile-rose: "#FFC9CD"
+  dark-tile-sage: "#1E2B22"
+  dark-on-tile-sage: "#C3DEC9"
+  dark-tile-stone: "#252624"
+  dark-on-tile-stone: "#D8D9D5"
   light:
     primary: "#93000B"
     on-primary: "#FFFFFF"
@@ -158,19 +168,19 @@ typography:
     letterSpacing: 0.1px
   label-md:
     fontFamily: "Commissioner"
-    fontSize: 11px
+    fontSize: 12px
     fontWeight: 500
     lineHeight: 14px
     letterSpacing: 0.1px
   label-sm:
     fontFamily: "Commissioner"
-    fontSize: 10px
+    fontSize: 12px
     fontWeight: 500
     lineHeight: 13px
     letterSpacing: 0.2px
   mono-sm:
     fontFamily: "Source Code Pro"
-    fontSize: 11px
+    fontSize: 12px
     fontWeight: 500
     lineHeight: 14px
     letterSpacing: 0px

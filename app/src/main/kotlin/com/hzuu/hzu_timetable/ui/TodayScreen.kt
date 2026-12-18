@@ -48,6 +48,7 @@ import com.hzuu.hzu_timetable.data.model.Lesson
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CoursePalette
 import java.time.LocalDate
 
@@ -62,12 +63,13 @@ fun TodayScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<Lesson?>(null) }
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
     val weekdayLabels = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
     val now = LocalDate.now()
 
@@ -114,7 +116,7 @@ fun TodayScreen(
                         )
                     }
                     TextButton(onClick = onSignOut) {
-                        Text("退出", color = CampusColors.danger, fontSize = 13.sp)
+                        Text("退出", color = c.danger, fontSize = 13.sp)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -127,9 +129,9 @@ fun TodayScreen(
                         },
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(CampusColors.badgeBg)
+                            .background(c.badgeBg)
                             .padding(horizontal = 10.dp, vertical = 4.dp),
-                        color = CampusColors.badgeFg,
+                        color = c.badgeFg,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -143,7 +145,7 @@ fun TodayScreen(
             loading && week == null -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = CampusColors.primary)
+                        CircularProgressIndicator(color = c.primary)
                         Spacer(Modifier.height(12.dp))
                         Text("正在读取今日课表…", color = muted, fontSize = 13.sp)
                     }
@@ -167,20 +169,20 @@ fun TodayScreen(
                     val bannerBody: String
                     when {
                         lessons.isEmpty() -> {
-                            bannerBg = CampusColors.surfaceContainer
+                            bannerBg = c.surfaceContainer
                             bannerFg = ink
                             bannerTitle = "今日无课"
                             bannerBody = "今天没有课程安排，休息一下也好。"
                         }
                         next == null -> {
-                            bannerBg = Color(0xFFE9F4EA)
-                            bannerFg = Color(0xFF29332C)
+                            bannerBg = c.tileSage
+                            bannerFg = c.onTileSage
                             bannerTitle = "今日课已上完"
                             bannerBody = "今天的 ${lessons.size} 节课都结束了。"
                         }
                         else -> {
-                            bannerBg = Color(0xFFFFEDE5)
-                            bannerFg = Color(0xFF532200)
+                            bannerBg = c.tileAmber
+                            bannerFg = c.onTileAmber
                             bannerTitle = "下一节课 · ${next.startsAt} 开始"
                             bannerBody = "${next.name} · ${next.place}"
                         }
@@ -364,7 +366,7 @@ fun TodayScreen(
                 Text("任课教师  ${lesson.teacher}", color = ink, fontSize = 14.sp)
                 Spacer(Modifier.height(12.dp))
                 TextButton(onClick = { selected = null }, modifier = Modifier.align(Alignment.End)) {
-                    Text("知道了", color = CampusColors.primary, fontWeight = FontWeight.SemiBold)
+                    Text("知道了", color = c.primary, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(16.dp))
             }

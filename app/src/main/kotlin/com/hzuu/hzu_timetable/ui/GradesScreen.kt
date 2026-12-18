@@ -43,6 +43,7 @@ import com.hzuu.hzu_timetable.data.model.GradeItem
 import com.hzuu.hzu_timetable.data.model.GradePage
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -57,12 +58,13 @@ fun GradesScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var viewingPrevious by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
 
     fun load(previousYear: Boolean) {
         scope.launch {
@@ -128,7 +130,7 @@ fun GradesScreen(
                     )
                 }
                 TextButton(onClick = onSignOut) {
-                    Text("退出", color = CampusColors.danger, fontSize = 13.sp)
+                    Text("退出", color = c.danger, fontSize = 13.sp)
                 }
             }
         }
@@ -136,7 +138,7 @@ fun GradesScreen(
         when {
             loading && data == null -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = CampusColors.primary)
+                    CircularProgressIndicator(color = c.primary)
                 }
             }
             error != null && data == null -> {
@@ -145,7 +147,7 @@ fun GradesScreen(
                         Text(error ?: "加载失败", color = muted)
                         Spacer(Modifier.height(8.dp))
                         TextButton(onClick = onSignOut) {
-                            Text("重新登录", color = CampusColors.primary)
+                            Text("重新登录", color = c.primary)
                         }
                     }
                 }
@@ -164,14 +166,14 @@ fun GradesScreen(
                                 onClick = { load(previousYear = true) },
                                 enabled = !loading,
                             ) {
-                                Text("查看上学年成绩", color = CampusColors.primary)
+                                Text("查看上学年成绩", color = c.primary)
                             }
                         } else {
                             TextButton(
                                 onClick = { load(previousYear = false) },
                                 enabled = !loading,
                             ) {
-                                Text("回到本学期", color = CampusColors.primary)
+                                Text("回到本学期", color = c.primary)
                             }
                         }
                     }
@@ -188,7 +190,7 @@ fun GradesScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(CampusColors.primary)
+                            .background(c.primaryFill)
                             .padding(16.dp),
                     ) {
                         SummaryCell(
@@ -221,7 +223,7 @@ fun GradesScreen(
                             onClick = { load(previousYear = false) },
                             enabled = !loading,
                         ) {
-                            Text("回到本学期", color = CampusColors.primary)
+                            Text("回到本学期", color = c.primary)
                         }
                     } else {
                         Spacer(Modifier.height(4.dp))
@@ -229,7 +231,7 @@ fun GradesScreen(
                             onClick = { load(previousYear = true) },
                             enabled = !loading,
                         ) {
-                            Text("查看上学年成绩", color = CampusColors.primary)
+                            Text("查看上学年成绩", color = c.primary)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -267,11 +269,13 @@ private fun GradeCard(
     ink: Color,
     muted: Color,
 ) {
+    val c = campusPalette()
+
     val scoreColor = when {
         item.voided -> muted
-        (item.scoreValue ?: 0.0) >= 90 -> CampusColors.primary
+        (item.scoreValue ?: 0.0) >= 90 -> c.primary
         (item.scoreValue ?: 0.0) >= 60 -> ink
-        else -> CampusColors.danger
+        else -> c.danger
     }
     Column(
         modifier = Modifier
@@ -320,7 +324,7 @@ private fun GradeCard(
         }
         if (item.voided) {
             Spacer(Modifier.height(6.dp))
-            Text("该成绩已作废", color = CampusColors.danger, fontSize = 12.sp)
+            Text("该成绩已作废", color = c.danger, fontSize = 12.sp)
         }
     }
 }

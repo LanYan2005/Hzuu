@@ -5,64 +5,171 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
  * 贺州学院 campus design tokens — stitch_campus_course_timetable_system/design_system.md
+ * Light: _1–_7 · Dark: _8–_14
  */
+data class CampusPalette(
+    val isDark: Boolean,
+    /** 文本 / 图标强调色（浅色深红，深色浅珊瑚） */
+    val primary: Color,
+    val onPrimary: Color,
+    /** 填充按钮 / 今日高亮 / 英雄卡 */
+    val primaryFill: Color,
+    val onPrimaryFill: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val secondary: Color,
+    val background: Color,
+    val surface: Color,
+    val surfaceLowest: Color,
+    val surfaceLow: Color,
+    val surfaceContainer: Color,
+    val surfaceHigh: Color,
+    val surfaceVariant: Color,
+    val ink: Color,
+    val muted: Color,
+    val outline: Color,
+    val outlineVariant: Color,
+    val danger: Color,
+    val badgeBg: Color,
+    val badgeFg: Color,
+    val tileEmerald: Color,
+    val onTileEmerald: Color,
+    val tileAmber: Color,
+    val onTileAmber: Color,
+    val tileRose: Color,
+    val onTileRose: Color,
+    val tileSage: Color,
+    val onTileSage: Color,
+    val tileStone: Color,
+    val onTileStone: Color,
+)
+
+val LightCampusPalette = CampusPalette(
+    isDark = false,
+    primary = Color(0xFF93000B),
+    onPrimary = Color.White,
+    primaryFill = Color(0xFF93000B),
+    onPrimaryFill = Color.White,
+    primaryContainer = Color(0xFFB91C1C),
+    onPrimaryContainer = Color(0xFFFFCDC7),
+    secondary = Color(0xFF9B4500),
+    background = Color(0xFFFAF9F5),
+    surface = Color(0xFFFAF9F5),
+    surfaceLowest = Color(0xFFFFFFFF),
+    surfaceLow = Color(0xFFF4F4F0),
+    surfaceContainer = Color(0xFFEFEEEA),
+    surfaceHigh = Color(0xFFE9E8E4),
+    surfaceVariant = Color(0xFFFFDAD6),
+    ink = Color(0xFF1B1C1A),
+    muted = Color(0xFF5B403D),
+    outline = Color(0xFF8F6F6C),
+    outlineVariant = Color(0xFFE4BEB9),
+    danger = Color(0xFFBA1A1A),
+    badgeBg = Color(0xFFFFDAD6),
+    badgeFg = Color(0xFF690005),
+    tileEmerald = Color(0xFFDDF4E8),
+    onTileEmerald = Color(0xFF003823),
+    tileAmber = Color(0xFFFFEDE5),
+    onTileAmber = Color(0xFF532200),
+    tileRose = Color(0xFFFFEDEB),
+    onTileRose = Color(0xFF591B1D),
+    tileSage = Color(0xFFE9F4EA),
+    onTileSage = Color(0xFF29332C),
+    tileStone = Color(0xFFEFEEEA),
+    onTileStone = Color(0xFF2F312E),
+)
+
+val DarkCampusPalette = CampusPalette(
+    isDark = true,
+    primary = Color(0xFFFFB4AB),
+    onPrimary = Color(0xFF690005),
+    primaryFill = Color(0xFFB91C1C),
+    onPrimaryFill = Color.White,
+    primaryContainer = Color(0xFFB91C1C),
+    onPrimaryContainer = Color(0xFFFFCDC7),
+    secondary = Color(0xFFFFB68E),
+    background = Color(0xFF121412),
+    surface = Color(0xFF121412),
+    surfaceLowest = Color(0xFF0D0F0D),
+    surfaceLow = Color(0xFF1B1C1A),
+    surfaceContainer = Color(0xFF1F201E),
+    surfaceHigh = Color(0xFF292A28),
+    surfaceVariant = Color(0xFF5B403D),
+    ink = Color(0xFFE3E2DF),
+    muted = Color(0xFFE4BEB9),
+    outline = Color(0xFFAB8985),
+    outlineVariant = Color(0xFF5B403D),
+    danger = Color(0xFFFFB4AB),
+    badgeBg = Color(0xFF152E24),
+    badgeFg = Color(0xFFA8E5C7),
+    tileEmerald = Color(0xFF152E24),
+    onTileEmerald = Color(0xFFA8E5C7),
+    tileAmber = Color(0xFF342117),
+    onTileAmber = Color(0xFFFFD3B8),
+    tileRose = Color(0xFF361D20),
+    onTileRose = Color(0xFFFFC9CD),
+    tileSage = Color(0xFF1E2B22),
+    onTileSage = Color(0xFFC3DEC9),
+    tileStone = Color(0xFF252624),
+    onTileStone = Color(0xFFD8D9D5),
+)
+
+val LocalCampusPalette = staticCompositionLocalOf { LightCampusPalette }
+
+/** 兼容旧引用：固定浅色常量；深色请用 [campusPalette]。 */
 object CampusColors {
-    val primary = Color(0xFF93000B)
-    val primaryContainer = Color(0xFFB91C1C)
-    val onPrimaryContainer = Color(0xFFFFCDC7)
-    val brandFill = primaryContainer
-    val brandLight = primary
-    val brandDark = Color(0xFFFFB4AB)
-
-    val secondary = Color(0xFF9B4500)
-    val accent = Color(0xFFB91C1C)
-
-    val backgroundLight = Color(0xFFFAF9F5)
-    val backgroundDark = Color(0xFF121412)
-    val surfaceLight = Color(0xFFFAF9F5)
-    val surfaceDark = Color(0xFF121412)
-    val surfaceLowest = Color(0xFFFFFFFF)
-    val surfaceLow = Color(0xFFF4F4F0)
-    val surfaceContainer = Color(0xFFEFEEEA)
-    val surfaceVariant = Color(0xFFFFDAD6)
-
-    val inkLight = Color(0xFF1B1C1A)
-    val inkDark = Color(0xFFE3E2DF)
-    val mutedLight = Color(0xFF5B403D)
-    val mutedDark = Color(0xFFE4BEB9)
-    val outline = Color(0xFF8F6F6C)
-    val outlineVariant = Color(0xFFE4BEB9)
-    val lineLight = outlineVariant
-    val lineDark = Color(0xFF5B403D)
-    val danger = Color(0xFFBA1A1A)
-
-    /** 状态徽章：本周 / 已接入 等 */
-    val badgeBg = Color(0xFFFFDAD6)
-    val badgeFg = Color(0xFF690005)
+    val primary = LightCampusPalette.primary
+    val primaryContainer = LightCampusPalette.primaryContainer
+    val onPrimaryContainer = LightCampusPalette.onPrimaryContainer
+    val brandFill = LightCampusPalette.primaryFill
+    val brandLight = LightCampusPalette.primary
+    val brandDark = DarkCampusPalette.primary
+    val secondary = LightCampusPalette.secondary
+    val accent = LightCampusPalette.primaryContainer
+    val backgroundLight = LightCampusPalette.background
+    val backgroundDark = DarkCampusPalette.background
+    val surfaceLight = LightCampusPalette.surface
+    val surfaceDark = DarkCampusPalette.surface
+    val surfaceLowest = LightCampusPalette.surfaceLowest
+    val surfaceLow = LightCampusPalette.surfaceLow
+    val surfaceContainer = LightCampusPalette.surfaceContainer
+    val surfaceVariant = LightCampusPalette.surfaceVariant
+    val inkLight = LightCampusPalette.ink
+    val inkDark = DarkCampusPalette.ink
+    val mutedLight = LightCampusPalette.muted
+    val mutedDark = DarkCampusPalette.muted
+    val outline = LightCampusPalette.outline
+    val outlineVariant = LightCampusPalette.outlineVariant
+    val lineLight = LightCampusPalette.outlineVariant
+    val lineDark = DarkCampusPalette.outlineVariant
+    val danger = LightCampusPalette.danger
+    val badgeBg = LightCampusPalette.badgeBg
+    val badgeFg = LightCampusPalette.badgeFg
 }
 
 object CoursePalette {
-    /** Stitch tile pairs: emerald / amber / rose / sage / stone (+ extras for hash). */
     private val tilesLight = listOf(
-        Color(0xFFDDF4E8) to Color(0xFF003823), // emerald
-        Color(0xFFFFEDE5) to Color(0xFF532200), // amber
-        Color(0xFFFFEDEB) to Color(0xFF591B1D), // rose
-        Color(0xFFE9F4EA) to Color(0xFF29332C), // sage
-        Color(0xFFEFEEEA) to Color(0xFF2F312E), // stone
-        Color(0xFFE3EEF8) to Color(0xFF1A3348), // sky
-        Color(0xFFF0E8F6) to Color(0xFF3A2448), // lilac
-        Color(0xFFFFF0D9) to Color(0xFF4A3200), // sand
+        LightCampusPalette.tileEmerald to LightCampusPalette.onTileEmerald,
+        LightCampusPalette.tileAmber to LightCampusPalette.onTileAmber,
+        LightCampusPalette.tileRose to LightCampusPalette.onTileRose,
+        LightCampusPalette.tileSage to LightCampusPalette.onTileSage,
+        LightCampusPalette.tileStone to LightCampusPalette.onTileStone,
+        Color(0xFFE3EEF8) to Color(0xFF1A3348),
+        Color(0xFFF0E8F6) to Color(0xFF3A2448),
+        Color(0xFFFFF0D9) to Color(0xFF4A3200),
     )
     private val tilesDark = listOf(
-        Color(0xFF1A3D2E) to Color(0xFF98E9BC),
-        Color(0xFF4A2A14) to Color(0xFFFFB68D),
-        Color(0xFF4A1E20) to Color(0xFFFFB3B1),
-        Color(0xFF243028) to Color(0xFFC5E0C8),
-        Color(0xFF2A2B28) to Color(0xFFE3E2DF),
+        DarkCampusPalette.tileEmerald to DarkCampusPalette.onTileEmerald,
+        DarkCampusPalette.tileAmber to DarkCampusPalette.onTileAmber,
+        DarkCampusPalette.tileRose to DarkCampusPalette.onTileRose,
+        DarkCampusPalette.tileSage to DarkCampusPalette.onTileSage,
+        DarkCampusPalette.tileStone to DarkCampusPalette.onTileStone,
         Color(0xFF1A2E40) to Color(0xFFA8C8E8),
         Color(0xFF322040) to Color(0xFFD4B8E8),
         Color(0xFF3A2C10) to Color(0xFFFFD89A),
@@ -82,7 +189,6 @@ object CoursePalette {
     }
 }
 
-/** Stitch period axis start times (rows 1–11, evening to 20:45). */
 object PeriodAxis {
     val starts = listOf(
         "08:00", "08:50", "10:00", "10:50",
@@ -92,44 +198,51 @@ object PeriodAxis {
 }
 
 private val LightColors = lightColorScheme(
-    primary = CampusColors.primary,
-    onPrimary = Color.White,
-    primaryContainer = CampusColors.primaryContainer,
-    onPrimaryContainer = CampusColors.onPrimaryContainer,
-    secondary = CampusColors.secondary,
-    background = CampusColors.backgroundLight,
-    surface = CampusColors.surfaceLight,
-    surfaceVariant = CampusColors.surfaceVariant,
-    onBackground = CampusColors.inkLight,
-    onSurface = CampusColors.inkLight,
-    onSurfaceVariant = CampusColors.mutedLight,
-    outline = CampusColors.outline,
-    outlineVariant = CampusColors.outlineVariant,
-    error = CampusColors.danger,
+    primary = LightCampusPalette.primary,
+    onPrimary = LightCampusPalette.onPrimary,
+    primaryContainer = LightCampusPalette.primaryContainer,
+    onPrimaryContainer = LightCampusPalette.onPrimaryContainer,
+    secondary = LightCampusPalette.secondary,
+    background = LightCampusPalette.background,
+    surface = LightCampusPalette.surface,
+    surfaceVariant = LightCampusPalette.surfaceVariant,
+    onBackground = LightCampusPalette.ink,
+    onSurface = LightCampusPalette.ink,
+    onSurfaceVariant = LightCampusPalette.muted,
+    outline = LightCampusPalette.outline,
+    outlineVariant = LightCampusPalette.outlineVariant,
+    error = LightCampusPalette.danger,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = CampusColors.brandDark,
-    onPrimary = Color(0xFF690005),
-    primaryContainer = CampusColors.primaryContainer,
-    onPrimaryContainer = CampusColors.onPrimaryContainer,
-    secondary = Color(0xFFFFB68E),
-    background = CampusColors.backgroundDark,
-    surface = CampusColors.surfaceDark,
-    surfaceVariant = Color(0xFF5B403D),
-    onBackground = CampusColors.inkDark,
-    onSurface = CampusColors.inkDark,
-    onSurfaceVariant = CampusColors.mutedDark,
-    outline = Color(0xFFAB8985),
-    outlineVariant = Color(0xFF5B403D),
-    error = Color(0xFFFFB4AB),
+    primary = DarkCampusPalette.primary,
+    onPrimary = DarkCampusPalette.onPrimary,
+    primaryContainer = DarkCampusPalette.primaryContainer,
+    onPrimaryContainer = DarkCampusPalette.onPrimaryContainer,
+    secondary = DarkCampusPalette.secondary,
+    background = DarkCampusPalette.background,
+    surface = DarkCampusPalette.surface,
+    surfaceVariant = DarkCampusPalette.surfaceVariant,
+    onBackground = DarkCampusPalette.ink,
+    onSurface = DarkCampusPalette.ink,
+    onSurfaceVariant = DarkCampusPalette.muted,
+    outline = DarkCampusPalette.outline,
+    outlineVariant = DarkCampusPalette.outlineVariant,
+    error = DarkCampusPalette.danger,
 )
+
+@Composable
+@ReadOnlyComposable
+fun campusPalette(): CampusPalette = LocalCampusPalette.current
 
 @Composable
 fun CampusTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
-        content = content,
-    )
+    val palette = if (dark) DarkCampusPalette else LightCampusPalette
+    androidx.compose.runtime.CompositionLocalProvider(LocalCampusPalette provides palette) {
+        MaterialTheme(
+            colorScheme = if (dark) DarkColors else LightColors,
+            content = content,
+        )
+    }
 }

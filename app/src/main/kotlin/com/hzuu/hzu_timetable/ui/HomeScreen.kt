@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 
 private data class ServiceTile(
     val id: String,
@@ -94,12 +95,13 @@ fun HomeScreen(
     var nextExamBody by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var preview by remember { mutableStateOf<ServicePreview?>(null) }
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
 
     LaunchedEffect(repository) {
         loading = true
@@ -153,8 +155,8 @@ fun HomeScreen(
             title = "课表",
             subtitle = if (weekLessonCount > 0) "本周 $weekLessonCount 节课" else "查看本周安排",
             icon = Icons.Filled.CalendarViewWeek,
-            bg = Color(0xFFFFEDEB),
-            fg = Color(0xFF591B1D),
+            bg = c.tileRose,
+            fg = c.onTileRose,
             openTimetable = true,
         ),
         ServiceTile(
@@ -162,8 +164,8 @@ fun HomeScreen(
             title = "考试时间",
             subtitle = examHint ?: "近期考试安排",
             icon = Icons.Filled.EventNote,
-            bg = Color(0xFFFFEDE5),
-            fg = Color(0xFF532200),
+            bg = c.tileAmber,
+            fg = c.onTileAmber,
             openExams = true,
         ),
         ServiceTile(
@@ -171,8 +173,8 @@ fun HomeScreen(
             title = "考试成绩",
             subtitle = gradeHint ?: "已出分课程",
             icon = Icons.Filled.School,
-            bg = Color(0xFFFFEDEB),
-            fg = Color(0xFF591B1D),
+            bg = c.tileRose,
+            fg = c.onTileRose,
             openGrades = true,
         ),
         ServiceTile(
@@ -180,8 +182,8 @@ fun HomeScreen(
             title = "空教室",
             subtitle = "第 ${repository.referenceWeek} 周可查",
             icon = Icons.Filled.MeetingRoom,
-            bg = Color(0xFFE9F4EA),
-            fg = Color(0xFF29332C),
+            bg = c.tileSage,
+            fg = c.onTileSage,
             openEmptyRooms = true,
         ),
         ServiceTile(
@@ -189,8 +191,8 @@ fun HomeScreen(
             title = "学分绩点",
             subtitle = "GPA 概览",
             icon = Icons.Filled.Analytics,
-            bg = Color(0xFFEFEEEA),
-            fg = Color(0xFF2F312E),
+            bg = c.tileStone,
+            fg = c.onTileStone,
         ),
         ServiceTile(
             id = "notices",
@@ -241,7 +243,7 @@ fun HomeScreen(
             )
             Text(
                 "退出",
-                color = CampusColors.danger,
+                color = c.danger,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
@@ -253,7 +255,7 @@ fun HomeScreen(
 
         if (loading && week == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = CampusColors.primary)
+                CircularProgressIndicator(color = c.primary)
             }
         } else {
         Column(
@@ -288,7 +290,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(CampusColors.primary)
+                    .background(c.primaryFill)
                     .clickable(onClick = onOpenTimetable)
                     .padding(16.dp),
             ) {
@@ -382,8 +384,8 @@ fun HomeScreen(
                     title = todayStatusTitle(todayLessons),
                     body = todaySummaryLine(todayLessons),
                     chip = if (todayLessons.isEmpty()) "无课" else if (next == null) "已上完" else "进行中",
-                    chipBg = if (next != null) Color(0xFFFFEDE5) else CampusColors.badgeBg,
-                    chipFg = if (next != null) Color(0xFF532200) else CampusColors.badgeFg,
+                    chipBg = if (next != null) c.tileAmber else c.badgeBg,
+                    chipFg = if (next != null) c.onTileAmber else c.badgeFg,
                     surface = surfaceLowest,
                     outline = outline,
                     ink = ink,
@@ -396,8 +398,8 @@ fun HomeScreen(
                         title = nextExamTitle!!,
                         body = nextExamBody ?: "查看考试安排",
                         chip = "考试",
-                        chipBg = Color(0xFFFFEDE5),
-                        chipFg = Color(0xFF532200),
+                        chipBg = c.tileAmber,
+                        chipFg = c.onTileAmber,
                         surface = surfaceLowest,
                         outline = outline,
                         ink = ink,
@@ -410,8 +412,8 @@ fun HomeScreen(
                     title = noticeTotal?.let { "教务通知 · $it 条" } ?: "教务通知",
                     body = "通知 / 成绩 / 考试 / 空教室已可查看",
                     chip = if (noticeTotal != null) "已接入" else "通知",
-                    chipBg = CampusColors.badgeBg,
-                    chipFg = CampusColors.badgeFg,
+                    chipBg = c.badgeBg,
+                    chipFg = c.badgeFg,
                     surface = surfaceLowest,
                     outline = outline,
                     ink = ink,
@@ -446,7 +448,7 @@ fun HomeScreen(
                     )
                 }
                 TextButton(onClick = { preview = null }, modifier = Modifier.align(Alignment.End)) {
-                    Text("知道了", color = CampusColors.primary, fontWeight = FontWeight.SemiBold)
+                    Text("知道了", color = c.primary, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(12.dp))
             }

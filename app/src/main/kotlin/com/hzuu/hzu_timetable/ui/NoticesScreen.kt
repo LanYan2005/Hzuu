@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.model.NoticeItem
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,12 +52,13 @@ fun NoticesScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<NoticeItem?>(null) }
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
 
     LaunchedEffect(repository) {
         loading = true
@@ -91,7 +93,7 @@ fun NoticesScreen(
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onSignOut) {
-                    Text("退出", color = CampusColors.danger, fontSize = 13.sp)
+                    Text("退出", color = c.danger, fontSize = 13.sp)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -109,7 +111,7 @@ fun NoticesScreen(
         when {
             loading && notices.isEmpty() -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = CampusColors.primary)
+                    CircularProgressIndicator(color = c.primary)
                 }
             }
             error != null && notices.isEmpty() -> {
@@ -118,7 +120,7 @@ fun NoticesScreen(
                         Text(error ?: "加载失败", color = muted, fontSize = 14.sp)
                         Spacer(Modifier.height(8.dp))
                         TextButton(onClick = onSignOut) {
-                            Text("重新登录", color = CampusColors.primary)
+                            Text("重新登录", color = c.primary)
                         }
                     }
                 }
@@ -191,7 +193,7 @@ fun NoticesScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 TextButton(onClick = { selected = null }, modifier = Modifier.align(Alignment.End)) {
-                    Text("知道了", color = CampusColors.primary, fontWeight = FontWeight.SemiBold)
+                    Text("知道了", color = c.primary, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -213,15 +215,16 @@ private fun NoticeCard(
         item.unread -> "未读"
         else -> "通知"
     }
+    val c = campusPalette()
     val chipBg = when {
-        item.pinned -> Color(0xFFFFEDE5)
-        item.unread -> CampusColors.badgeBg
-        else -> Color(0xFFEFEEEA)
+        item.pinned -> c.tileAmber
+        item.unread -> c.badgeBg
+        else -> c.tileStone
     }
     val chipFg = when {
-        item.pinned -> Color(0xFF532200)
-        item.unread -> CampusColors.badgeFg
-        else -> Color(0xFF2F312E)
+        item.pinned -> c.onTileAmber
+        item.unread -> c.badgeFg
+        else -> c.onTileStone
     }
     Column(
         modifier = Modifier

@@ -59,6 +59,8 @@ import com.hzuu.hzu_timetable.data.model.Lesson
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.LightCampusPalette
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CoursePalette
 import com.hzuu.hzu_timetable.ui.theme.PeriodAxis
 import java.time.LocalDate
@@ -80,13 +82,14 @@ fun TimetableScreen(
     var selected by remember { mutableStateOf<Pair<Lesson, Int>?>(null) }
     var pane by remember { mutableStateOf(TimetablePane.Week) }
     var showWeekPicker by remember { mutableStateOf(false) }
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val surfaceLow = if (dark) CampusColors.surfaceContainer else CampusColors.surfaceLow
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val surfaceLow = c.surfaceLow
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
 
     LaunchedEffect(weekIndex, repository) {
         loading = true
@@ -178,9 +181,9 @@ fun TimetableScreen(
                                 text = "本周",
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(CampusColors.badgeBg)
+                                    .background(c.badgeBg)
                                     .padding(horizontal = 8.dp, vertical = 2.dp),
-                                color = CampusColors.badgeFg,
+                                color = c.badgeFg,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium,
                             )
@@ -277,7 +280,7 @@ fun TimetableScreen(
                     loading && data == null -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                CircularProgressIndicator(color = CampusColors.primary)
+                                CircularProgressIndicator(color = c.primary)
                                 Spacer(Modifier.height(12.dp))
                                 Text("正在读取课表…", color = muted, fontSize = 13.sp)
                             }
@@ -408,7 +411,7 @@ fun TimetableScreen(
                     modifier = Modifier
                         .align(Alignment.End)
                         .clip(RoundedCornerShape(999.dp))
-                        .background(CampusColors.primary)
+                        .background(c.primaryFill)
                         .clickable { selected = null }
                         .padding(horizontal = 20.dp, vertical = 10.dp),
                 ) {
@@ -425,13 +428,15 @@ private fun SegmentTab(
     label: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
-    muted: Color = CampusColors.mutedLight,
+    muted: Color = LightCampusPalette.muted,
     onClick: () -> Unit,
 ) {
+    val c = campusPalette()
+
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) CampusColors.primary else Color.Transparent)
+            .background(if (selected) c.primaryFill else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(vertical = 7.dp),
         contentAlignment = Alignment.Center,
@@ -458,6 +463,8 @@ private fun WeekPickerDialog(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val c = campusPalette()
+
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -495,13 +502,13 @@ private fun WeekPickerDialog(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(
                                     when {
-                                        selected -> CampusColors.primary
+                                        selected -> c.primaryFill
                                         else -> surfaceLow
                                     },
                                 )
                                 .border(
                                     1.dp,
-                                    if (selected) CampusColors.primary else outline.copy(alpha = 0.45f),
+                                    if (selected) c.primaryFill else outline.copy(alpha = 0.45f),
                                     RoundedCornerShape(10.dp),
                                 )
                                 .clickable { onSelect(w) }
@@ -518,7 +525,7 @@ private fun WeekPickerDialog(
                                 if (isRef) {
                                     Text(
                                         "本周",
-                                        color = if (selected) Color.White.copy(alpha = 0.85f) else CampusColors.primary,
+                                        color = if (selected) Color.White.copy(alpha = 0.85f) else c.primary,
                                         fontSize = 10.sp,
                                     )
                                 }
@@ -563,6 +570,8 @@ private fun DetailCard(
     ink: Color,
     muted: Color,
 ) {
+    val c = campusPalette()
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -571,7 +580,7 @@ private fun DetailCard(
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = CampusColors.primary, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(12.dp))
         Column {
             Text(label, color = muted, fontSize = 11.sp)
@@ -591,6 +600,8 @@ private fun QingTongWeekGrid(
     outline: Color,
     onLessonClick: (Lesson, Int) -> Unit,
 ) {
+    val c = campusPalette()
+
     val weekdayLabels = listOf("一", "二", "三", "四", "五", "六", "日")
     val dayCount = 7
     val timeCol = 32.dp
@@ -623,7 +634,7 @@ private fun QingTongWeekGrid(
                     .weight(1f)
                     .padding(horizontal = 1.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (isToday) CampusColors.primary else Color.Transparent)
+                    .background(if (isToday) c.primaryFill else Color.Transparent)
                     .padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -663,7 +674,7 @@ private fun QingTongWeekGrid(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
-                            color = if (evening) CampusColors.primary else ink,
+                            color = if (evening) c.primary else ink,
                         )
                         Text(
                             PeriodAxis.starts.getOrElse(p - 1) { "" },
@@ -688,9 +699,9 @@ private fun QingTongWeekGrid(
                                     .clip(RoundedCornerShape(6.dp))
                                     .background(
                                         if (dark) {
-                                            CampusColors.surfaceVariant.copy(alpha = 0.18f)
+                                            c.surfaceVariant.copy(alpha = 0.18f)
                                         } else {
-                                            CampusColors.surfaceVariant.copy(alpha = 0.35f)
+                                            c.surfaceVariant.copy(alpha = 0.35f)
                                         },
                                     )
                             } else {

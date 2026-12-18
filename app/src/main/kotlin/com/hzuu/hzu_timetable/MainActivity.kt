@@ -23,7 +23,7 @@ import com.hzuu.hzu_timetable.ui.AppScreen
 import com.hzuu.hzu_timetable.ui.AppViewModel
 import com.hzuu.hzu_timetable.ui.CampusShell
 import com.hzuu.hzu_timetable.ui.LoginScreen
-import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CampusTheme
 
 class MainActivity : ComponentActivity() {
@@ -60,7 +60,7 @@ private fun HzuApp(viewModel: AppViewModel) {
             when {
                 state.restoring -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = CampusColors.brandFill)
+                        CircularProgressIndicator(color = campusPalette().primaryFill)
                     }
                 }
                 state.screen == AppScreen.Login -> {

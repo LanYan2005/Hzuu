@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.R
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 
 @Composable
 fun LoginScreen(
@@ -65,12 +66,13 @@ fun LoginScreen(
     var account by remember(state.rememberedAccount) { mutableStateOf(state.rememberedAccount) }
     var password by remember(state.rememberedPassword) { mutableStateOf(state.rememberedPassword) }
     var obscure by remember { mutableStateOf(true) }
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val fieldBg = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLow
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val muted = c.muted
+    val ink = c.ink
+    val fieldBg = c.surfaceLow
+    val outline = c.outlineVariant
 
     Box(
         modifier = Modifier
@@ -186,7 +188,7 @@ fun LoginScreen(
                         onCheckedChange = onRememberChange,
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
-                            checkedTrackColor = CampusColors.primary,
+                            checkedTrackColor = c.primaryFill,
                             uncheckedThumbColor = Color.White,
                             uncheckedTrackColor = outline,
                         ),
@@ -205,7 +207,7 @@ fun LoginScreen(
                     .height(52.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = CampusColors.primary,
+                    containerColor = c.primaryFill,
                     contentColor = Color.White,
                 ),
             ) {
@@ -225,7 +227,7 @@ fun LoginScreen(
             state.loginError?.let { message ->
                 Spacer(Modifier.height(16.dp))
                 Surface(
-                    color = CampusColors.danger.copy(alpha = 0.10f),
+                    color = c.danger.copy(alpha = 0.10f),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -236,7 +238,7 @@ fun LoginScreen(
                         Icon(
                             Icons.Filled.Error,
                             contentDescription = null,
-                            tint = CampusColors.danger,
+                            tint = c.danger,
                             modifier = Modifier.size(19.dp),
                         )
                         Spacer(Modifier.width(9.dp))
@@ -259,13 +261,16 @@ fun LoginScreen(
 }
 
 @Composable
-private fun fieldColors(bg: Color, outline: Color) = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = bg,
-    unfocusedContainerColor = bg,
-    disabledContainerColor = bg,
-    focusedBorderColor = CampusColors.primary,
-    unfocusedBorderColor = outline,
-    disabledBorderColor = outline,
-    cursorColor = CampusColors.primary,
-    focusedLeadingIconColor = CampusColors.primary,
-)
+private fun fieldColors(bg: Color, outline: Color): androidx.compose.material3.TextFieldColors {
+    val c = campusPalette()
+    return OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = bg,
+        unfocusedContainerColor = bg,
+        disabledContainerColor = bg,
+        focusedBorderColor = c.primary,
+        unfocusedBorderColor = outline,
+        disabledBorderColor = outline,
+        cursorColor = c.primary,
+        focusedLeadingIconColor = c.primary,
+    )
+}

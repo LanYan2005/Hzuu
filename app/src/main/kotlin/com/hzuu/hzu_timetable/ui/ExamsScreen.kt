@@ -44,6 +44,7 @@ import com.hzuu.hzu_timetable.data.model.ExamItem
 import com.hzuu.hzu_timetable.data.model.ExamPage
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
@@ -58,12 +59,13 @@ fun ExamsScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var previousYear by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val dark = isSystemInDarkTheme()
-    val paper = if (dark) CampusColors.backgroundDark else CampusColors.backgroundLight
-    val surfaceLowest = if (dark) Color(0xFF1B1C1A) else CampusColors.surfaceLowest
-    val ink = if (dark) CampusColors.inkDark else CampusColors.inkLight
-    val muted = if (dark) CampusColors.mutedDark else CampusColors.mutedLight
-    val outline = if (dark) CampusColors.lineDark else CampusColors.outlineVariant
+    val c = campusPalette()
+    val dark = c.isDark
+    val paper = c.background
+    val surfaceLowest = c.surfaceLowest
+    val ink = c.ink
+    val muted = c.muted
+    val outline = c.outlineVariant
     val now = LocalDateTime.now()
 
     fun load(prev: Boolean) {
@@ -124,7 +126,7 @@ fun ExamsScreen(
                     )
                 }
                 TextButton(onClick = onSignOut) {
-                    Text("退出", color = CampusColors.danger, fontSize = 13.sp)
+                    Text("退出", color = c.danger, fontSize = 13.sp)
                 }
             }
         }
@@ -132,7 +134,7 @@ fun ExamsScreen(
         when {
             loading && data == null -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = CampusColors.primary)
+                    CircularProgressIndicator(color = c.primary)
                 }
             }
             error != null && data == null -> {
@@ -141,7 +143,7 @@ fun ExamsScreen(
                         Text(error ?: "加载失败", color = muted)
                         Spacer(Modifier.height(8.dp))
                         TextButton(onClick = onSignOut) {
-                            Text("重新登录", color = CampusColors.primary)
+                            Text("重新登录", color = c.primary)
                         }
                     }
                 }
@@ -157,11 +159,11 @@ fun ExamsScreen(
                         Spacer(Modifier.height(8.dp))
                         if (!previousYear) {
                             TextButton(onClick = { load(prev = true) }, enabled = !loading) {
-                                Text("查看上学年安排", color = CampusColors.primary)
+                                Text("查看上学年安排", color = c.primary)
                             }
                         } else {
                             TextButton(onClick = { load(prev = false) }, enabled = !loading) {
-                                Text("回到本学期", color = CampusColors.primary)
+                                Text("回到本学期", color = c.primary)
                             }
                         }
                     }
@@ -193,12 +195,12 @@ fun ExamsScreen(
                             fontSize = 12.sp,
                         )
                         TextButton(onClick = { load(prev = false) }, enabled = !loading) {
-                            Text("回到本学期", color = CampusColors.primary)
+                            Text("回到本学期", color = c.primary)
                         }
                         Spacer(Modifier.height(8.dp))
                     } else {
                         TextButton(onClick = { load(prev = true) }, enabled = !loading) {
-                            Text("查看上学年安排", color = CampusColors.primary)
+                            Text("查看上学年安排", color = c.primary)
                         }
                     }
                     Text(
@@ -227,6 +229,8 @@ fun ExamsScreen(
 
 @Composable
 private fun NextExamHero(item: ExamItem, days: Long?) {
+    val c = campusPalette()
+
     val chip = when {
         days == null -> "待定"
         days < 0L -> "已结束"
@@ -245,7 +249,7 @@ private fun NextExamHero(item: ExamItem, days: Long?) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(CampusColors.primary)
+            .background(c.primaryFill)
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -297,13 +301,14 @@ private fun ExamCard(
     ink: Color,
     muted: Color,
 ) {
+    val c = campusPalette()
     val days = ExamApi.daysUntil(item.startAt, now)
     val (chip, chipBg, chipFg) = when {
-        days == null -> Triple("待定", Color(0xFFEFEEEA), Color(0xFF2F312E))
-        days < 0 -> Triple("已结束", Color(0xFFEFEEEA), Color(0xFF2F312E))
-        days == 0L -> Triple("今天", Color(0xFFFFEDE5), Color(0xFF532200))
-        days == 1L -> Triple("明天", Color(0xFFFFEDE5), Color(0xFF532200))
-        else -> Triple("${days}天后", CampusColors.badgeBg, CampusColors.badgeFg)
+        days == null -> Triple("待定", c.tileStone, c.onTileStone)
+        days < 0 -> Triple("已结束", c.tileStone, c.onTileStone)
+        days == 0L -> Triple("今天", c.tileAmber, c.onTileAmber)
+        days == 1L -> Triple("明天", c.tileAmber, c.onTileAmber)
+        else -> Triple("${days}天后", c.badgeBg, c.badgeFg)
     }
     Column(
         modifier = Modifier
