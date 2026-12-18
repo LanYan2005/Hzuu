@@ -17,7 +17,6 @@ enum class AppScreen { Login, Campus }
 
 data class AppUiState(
     val screen: AppScreen = AppScreen.Login,
-    val campusTab: CampusTab = CampusTab.Home,
     val restoring: Boolean = true,
     val loginBusy: Boolean = false,
     val loginError: String? = null,
@@ -53,7 +52,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     _state.update {
                         it.copy(
                             screen = AppScreen.Campus,
-                            campusTab = CampusTab.Home,
                             restoring = false,
                         )
                     }
@@ -87,7 +85,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         loginBusy = false,
                         screen = AppScreen.Campus,
-                        campusTab = CampusTab.Home,
                         rememberedAccount = if (it.rememberCredentials) account.trim() else "",
                         rememberedPassword = if (it.rememberCredentials) password else "",
                     )
@@ -102,13 +99,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun selectCampusTab(tab: CampusTab) {
-        _state.update { it.copy(campusTab = tab) }
-    }
-
     fun signOut() {
         session.clear()
-        _state.update { it.copy(screen = AppScreen.Login, campusTab = CampusTab.Home) }
+        _state.update { it.copy(screen = AppScreen.Login) }
     }
 
     override fun onCleared() {

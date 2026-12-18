@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
  */
 data class CampusPalette(
     val isDark: Boolean,
-    /** 文本 / 图标强调色（浅色深红，深色浅珊瑚） */
+    /** 文本 / 图标强调色（浅色酒红，深色雾玫瑰） */
     val primary: Color,
     val onPrimary: Color,
     /** 填充按钮 / 今日高亮 / 英雄卡 */
@@ -52,12 +52,12 @@ data class CampusPalette(
 
 val LightCampusPalette = CampusPalette(
     isDark = false,
-    primary = Color(0xFF93000B),
+    primary = Color(0xFF7A3B3E),
     onPrimary = Color.White,
-    primaryFill = Color(0xFF93000B),
+    primaryFill = Color(0xFF8B4A4D),
     onPrimaryFill = Color.White,
-    primaryContainer = Color(0xFFB91C1C),
-    onPrimaryContainer = Color(0xFFFFCDC7),
+    primaryContainer = Color(0xFF9A5C5F),
+    onPrimaryContainer = Color(0xFFF2DCD9),
     secondary = Color(0xFF9B4500),
     background = Color(0xFFFAF9F5),
     surface = Color(0xFFFAF9F5),
@@ -65,14 +65,14 @@ val LightCampusPalette = CampusPalette(
     surfaceLow = Color(0xFFF4F4F0),
     surfaceContainer = Color(0xFFEFEEEA),
     surfaceHigh = Color(0xFFE9E8E4),
-    surfaceVariant = Color(0xFFFFDAD6),
+    surfaceVariant = Color(0xFFF2E6E4),
     ink = Color(0xFF1B1C1A),
     muted = Color(0xFF5B403D),
     outline = Color(0xFF8F6F6C),
     outlineVariant = Color(0xFFE4BEB9),
     danger = Color(0xFFBA1A1A),
-    badgeBg = Color(0xFFFFDAD6),
-    badgeFg = Color(0xFF690005),
+    badgeBg = Color(0xFFF0E4E2),
+    badgeFg = Color(0xFF5A2E30),
     tileEmerald = Color(0xFFDDF4E8),
     onTileEmerald = Color(0xFF003823),
     tileAmber = Color(0xFFFFEDE5),
@@ -87,12 +87,12 @@ val LightCampusPalette = CampusPalette(
 
 val DarkCampusPalette = CampusPalette(
     isDark = true,
-    primary = Color(0xFFFFB4AB),
-    onPrimary = Color(0xFF690005),
-    primaryFill = Color(0xFFB91C1C),
+    primary = Color(0xFFD9B0AC),
+    onPrimary = Color(0xFF4A2224),
+    primaryFill = Color(0xFF8B4A4D),
     onPrimaryFill = Color.White,
-    primaryContainer = Color(0xFFB91C1C),
-    onPrimaryContainer = Color(0xFFFFCDC7),
+    primaryContainer = Color(0xFF7A4043),
+    onPrimaryContainer = Color(0xFFF0D4D0),
     secondary = Color(0xFFFFB68E),
     background = Color(0xFF121412),
     surface = Color(0xFF121412),

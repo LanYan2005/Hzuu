@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -46,11 +45,8 @@ class MainActivity : ComponentActivity() {
 private fun HzuApp(viewModel: AppViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    // 登录页吃完整 safeDrawing；校园主界面只避让状态栏，底栏自己吃导航条 inset，避免双重留白。
-    val insets = when (state.screen) {
-        AppScreen.Campus -> WindowInsets.statusBars
-        else -> WindowInsets.safeDrawing
-    }
+    // 无底部导航后，校园页与登录页一样吃完整 safeDrawing。
+    val insets = WindowInsets.safeDrawing
     Scaffold(contentWindowInsets = insets) { padding ->
         Box(
             modifier = Modifier
@@ -73,8 +69,6 @@ private fun HzuApp(viewModel: AppViewModel) {
                 state.screen == AppScreen.Campus -> {
                     CampusShell(
                         repository = viewModel.repository(),
-                        tab = state.campusTab,
-                        onTabChange = viewModel::selectCampusTab,
                         onSignOut = viewModel::signOut,
                     )
                 }

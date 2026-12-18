@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -44,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -88,9 +90,11 @@ fun LoginScreen(
         ) {
             Spacer(Modifier.height(36.dp))
             Image(
-                painter = painterResource(R.drawable.school_badge),
-                contentDescription = null,
-                modifier = Modifier.size(88.dp),
+                painter = painterResource(R.mipmap.ic_launcher),
+                contentDescription = "贺州学院课表",
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(CircleShape),
             )
             Spacer(Modifier.height(16.dp))
             Text(

@@ -13,10 +13,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -45,6 +51,7 @@ import com.hzuu.hzu_timetable.ui.theme.campusPalette
 @Composable
 fun NoticesScreen(
     repository: TimetableRepository,
+    onBack: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     var notices by remember { mutableStateOf<List<NoticeItem>>(emptyList()) }
@@ -85,9 +92,16 @@ fun NoticesScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                        tint = muted,
+                    )
+                }
                 Text(
-                    "消息",
-                    fontSize = 24.sp,
+                    "教务通知",
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = ink,
                     modifier = Modifier.weight(1f),

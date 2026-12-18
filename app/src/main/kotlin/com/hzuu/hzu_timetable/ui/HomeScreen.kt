@@ -463,6 +463,11 @@ private fun ServiceTileCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val palette = campusPalette()
+    val dark = palette.isDark
+    // Dark: opaque well so pastel on-tile glyphs stay readable; light: soft white disc.
+    val iconWell = if (dark) palette.surfaceHigh else Color.White.copy(alpha = 0.85f)
+    val iconTint = tile.fg
     Column(
         modifier = modifier
             .height(112.dp)
@@ -481,10 +486,10 @@ private fun ServiceTileCard(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.8f)),
+                    .background(iconWell),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(tile.icon, null, tint = tile.fg, modifier = Modifier.size(20.dp))
+                Icon(tile.icon, null, tint = iconTint, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.weight(1f))
             Icon(
