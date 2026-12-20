@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 教务系统 jwglxt 仍为 HTTP；仅对该域名放行明文，其余保持系统默认 HTTPS。 -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">jwglxt.hzxy.edu.cn</domain>
+    </domain-config>
+</network-security-config>

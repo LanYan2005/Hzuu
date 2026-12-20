@@ -1,45 +1,53 @@
-# 贺州学院项目交接
+# 贺州学院 Flutter 回迁交接
 
-更新日期：2026-12-17（UTC+8）
-项目路径：`D:\Agent_develop\Hzuu`  
+更新日期：2026-03-19（UTC+8）  
+工程路径：`D:\Agent_develop\HzuFlutter`  
+对照原生：`D:\Agent_develop\Hzuu`  
 包名：`com.hzuu.hzu_timetable`
 
 ## 当前形态
 
-已从 Flutter 重构为 **Android 原生（Kotlin + Jetpack Compose）**。
+新建 Flutter 工程。行为真源为原生 Kotlin 工程；旧 `legacy-flutter` 仅作参考。
 
-- 工程根目录即为 Gradle 工程（`settings.gradle.kts` + `app/`）
-- 旧 Flutter 源码在 `legacy-flutter/`（对照用，不参与构建）
-- 迁移草稿：`.migration-dump/`（可删）
+## 进度
 
-## 核心代码
+| 步骤 | 状态 |
+| --- | --- |
+| 0 脚手架 + 文档 | 完成 |
+| 1 网络层 | 完成 |
+| 2 登录与会话 | 完成 |
+| 3 课表 | 完成 |
+| 4 校园服务 + 首页 | 完成 |
+| 5 验收 | 待真机联调 |
+
+详见 `docs/MIGRATION_PLAN.md`、`docs/ACCEPTANCE.md`。
+
+## 关键路径
 
 | 职责 | 路径 |
-|------|------|
-| 入口 / 导航 | `app/src/main/kotlin/.../MainActivity.kt` |
-| 状态 | `ui/AppViewModel.kt` |
-| 登录 UI | `ui/LoginScreen.kt` |
-| 首页 | `ui/HomeScreen.kt` |
-| 课表 | `ui/TimetableScreen.kt` |
-| CAS 登录 | `data/auth/CampusAuthService.kt` |
-| 课表 API | `data/api/HzuTimetableApi.kt` |
-| 会话 | `data/session/TimetableSession.kt` |
-| 凭据存储 | `data/store/CredentialStore.kt` |
-| `;jsessionid=` curl | `data/net/SemiPathHttp.kt` |
-
-## 构建状态
-
-- `assembleDebug` 已通过，产物：`app/build/outputs/apk/debug/app-debug.apk`
+| --- | --- |
+| CAS 登录 | `lib/src/auth/campus_auth_service.dart` |
+| 会话 | `lib/src/session/timetable_session.dart` |
+| 课表 | `lib/src/api/timetable_api.dart` + `ui/timetable_page.dart` |
+| 分页壳 | `lib/src/api/campus_paged_client.dart` |
+| 通知 / 成绩 / 考试 / 空教室 | `lib/src/api/*_api.dart` + `ui/*_page.dart` |
+| 首页磁贴 | `lib/src/ui/home_placeholder.dart` |
+| `;jsessionid=` curl | `semi_path_http.dart` + Android `SemiPathHttp.kt` |
 
 ## 构建
 
 ```powershell
-.\gradlew.bat :app:assembleDebug
+cd D:\Agent_develop\HzuFlutter
+flutter pub get
+flutter analyze
+flutter run
 ```
 
-## 未解决 / 已知
+## 下一步
 
-- 真实账号登录在 Flutter 末期仍偶发「教务未建立有效 JSESSIONID」；原生侧保留了 CAS/教务 Cookie 分离与 `;jsessionid=` curl 回退，需真机再验。
-- `xnm` / `xqm` / 开学日硬编码：`2026` / `3` / `2026-09-07`。
-- 不提交 Git，除非用户明确要求。
+Step 5：真机按 `docs/ACCEPTANCE.md` 验收登录 → 课表 → 各服务页。
+
+## 约定
+
+- 不主动 git commit，除非用户要求。
 - 勿在日志/截图/交接中复述真实凭据。
