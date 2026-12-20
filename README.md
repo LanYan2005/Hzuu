@@ -2,10 +2,7 @@
 
 校园生活的综合收纳与管理入口。当前交付为 **Android 原生（Kotlin + Jetpack Compose）**。
 
-归档（均不参与构建）：
-
-- `legacy-flutter/`：更早的 Flutter 草稿
-- `legacy-flutter-remake/`：曾短暂作为 `v2.0.0` 主线的 Flutter 重制版
+Flutter 版本已独立到 `D:\Agent_develop\HzuFlutter`，本仓库不再包含 Flutter 代码。
 
 ## 构建与运行
 

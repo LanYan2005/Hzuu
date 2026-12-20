@@ -30,13 +30,6 @@ captures/
 /app/build/
 /coverage/
 
-# Flutter legacy leftovers
-.dart_tool/
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
-**/doc/api/
-
 # Migration scratch
 .migration-dump/
 .alma-snapshots
@@ -46,12 +39,6 @@ build-out.txt
 *.log
 hs_err_pid*.log
 apk_c.jpeg
-
-# Flutter remake archive: keep sources, drop probe screenshots / caches
-legacy-flutter-remake/docs/*.png
-legacy-flutter-remake/**/.gradle/
-legacy-flutter-remake/**/build/
-legacy-flutter-remake/.dart_tool/
 
 # Local debug / probe artifacts (keep API docs)
 docs/*.png

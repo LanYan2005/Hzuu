@@ -6,11 +6,10 @@
 
 ## 当前形态
 
-主线为 **Android 原生（Kotlin + Jetpack Compose）**（自 GitHub `main` 从 Flutter `v2.0.0` 迁回）。
+主线为 **Android 原生（Kotlin + Jetpack Compose）**。
 
 - 工程根目录即为 Gradle 工程（`settings.gradle.kts` + `app/`）
-- `legacy-flutter/`：更早 Flutter 草稿（对照用，不参与构建）
-- `legacy-flutter-remake/`：曾短暂作为主线的 Flutter 重制版（对照用，不参与构建）
+- Flutter 版本在独立目录：`D:\Agent_develop\HzuFlutter`（本仓库已移除）
 - 迁移草稿：`.migration-dump/`（可删）
 
 ## 核心代码
@@ -40,7 +39,7 @@
 
 ## 未解决 / 已知
 
-- 真实账号登录在 Flutter 末期仍偶发「教务未建立有效 JSESSIONID」；原生侧保留了 CAS/教务 Cookie 分离与 `;jsessionid=` curl 回退，需真机再验。
+- 真实账号登录偶发「教务未建立有效 JSESSIONID」；原生侧保留了 CAS/教务 Cookie 分离与 `;jsessionid=` curl 回退，需真机再验。
 - `xnm` / `xqm` / 开学日硬编码：`2026` / `3` / `2026-09-07`。
 - 不提交 Git，除非用户明确要求。
 - 勿在日志/截图/交接中复述真实凭据。
