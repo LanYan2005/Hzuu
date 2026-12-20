@@ -17,7 +17,6 @@ migrate_working_dir/
 *.iws
 .idea/
 .gradle/
-.kotlin/
 local.properties
 keystore.properties
 *.jks
@@ -26,34 +25,33 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# Flutter / Dart
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# Build outputs
+/build/
+/app/build/
+/coverage/
+
+# Flutter legacy leftovers
 .dart_tool/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
-/coverage/
-app.*.symbols
-app.*.map.json
-/android/app/debug
-/android/app/profile
-/android/app/release
-/android/local.properties
-/android/key.properties
-/android/.gradle
-
-# Build outputs & local junk
-*.apk
-*.aab
-build-out.txt
-hs_err_pid*.log
-apk_c.jpeg
+**/doc/api/
 
 # Migration scratch
 .migration-dump/
 .alma-snapshots
+
+build-out.txt
+*.apk
+*.log
+hs_err_pid*.log
+apk_c.jpeg
+
+# Flutter remake archive: keep sources, drop probe screenshots / caches
+legacy-flutter-remake/docs/*.png
+legacy-flutter-remake/**/.gradle/
+legacy-flutter-remake/**/build/
+legacy-flutter-remake/.dart_tool/
 
 # Local debug / probe artifacts (keep API docs)
 docs/*.png
@@ -66,3 +64,4 @@ docs/*.sh
 docs/*.dart
 docs/installed-base.apk
 docs/._*
+

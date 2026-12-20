@@ -1,29 +1,38 @@
-# 贺州学院校园 App（Hzuu）
+# 贺州学院
 
-Flutter 重制版校园课表 / 考务 / 成绩客户端。
+校园生活的综合收纳与管理入口。当前交付为 **Android 原生（Kotlin + Jetpack Compose）**。
 
-- **包名**：`com.hzuu.hzu_timetable`
-- **当前版本**：`2.0.0`（versionCode `2`）
-- **仓库**：此前为 Android 原生 Compose；自 `v2.0.0` 起主工程切换为 Flutter。原生工程归档在 `legacy-native/`，更早的 Flutter 草稿在 `legacy-flutter/`。
+归档（均不参与构建）：
 
-## 本地运行
+- `legacy-flutter/`：更早的 Flutter 草稿
+- `legacy-flutter-remake/`：曾短暂作为 `v2.0.0` 主线的 Flutter 重制版
 
-```bash
-flutter pub get
-flutter run
+## 构建与运行
+
+```powershell
+.\gradlew.bat :app:assembleDebug
 ```
 
-正式包（使用仓库根目录 `keystore.properties` + `hzuu-release.jks`，勿提交密钥）：
+Debug APK：`app\build\outputs\apk\debug\app-debug.apk`
 
-```bash
-# Windows 建议指定本机 Gradle 缓存
-set GRADLE_USER_HOME=%USERPROFILE%\.gradle
-flutter build apk --release
-```
+Android Studio 打开本仓库根目录即可同步 Gradle 并运行到真机/模拟器。
 
-产物：`build/app/outputs/flutter-apk/app-release.apk`
+包名：`com.hzuu.hzu_timetable`
 
-## 功能概览
+## 功能
 
-- CAS 登录（记住密码默认开启、保持登录状态、主题色）
-- 课表周/日/课程、成绩、考试、空教室、教务通知
+- CAS → 教务 SSO → `JSESSIONID` → 个人课表（对齐既有 HAR 流程）
+- 记住账号密码（EncryptedSharedPreferences）
+- 会话恢复 / 退出登录
+
+## 技术栈
+
+- Kotlin 2.2 / AGP 8.11 / Compose BOM 2024.10
+- OkHttp（手动跟随重定向；`;jsessionid=` hop 走系统 curl）
+- AES-CBC 密码加密（与 CAS `encrypt.js` 一致）
+
+接口字段说明见 [`docs/hzu-har-api.md`](docs/hzu-har-api.md)。
+
+## 说明
+
+教务主机 `jwglxt.hzxy.edu.cn` 仍为 HTTP；`network_security_config` 仅对该域名放行明文。学年学期 `xnm=2026`、`xqm=3` 与开学日仍硬编码，后续应从教务初始化数据解析。
