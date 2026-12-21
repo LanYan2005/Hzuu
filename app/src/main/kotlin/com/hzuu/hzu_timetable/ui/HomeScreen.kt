@@ -27,12 +27,14 @@ import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.MeetingRoom
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.CalendarViewWeek
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -85,6 +87,7 @@ fun HomeScreen(
     onOpenGrades: () -> Unit,
     onOpenExams: () -> Unit,
     onOpenEmptyRooms: () -> Unit,
+    onOpenThemePicker: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     var week by remember { mutableStateOf<TimetableWeek?>(null) }
@@ -239,8 +242,19 @@ fun HomeScreen(
                 color = ink,
                 fontSize = 12.sp,
                 maxLines = 1,
-                modifier = Modifier.padding(end = 8.dp),
+                modifier = Modifier.padding(end = 4.dp),
             )
+            IconButton(
+                onClick = onOpenThemePicker,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Palette,
+                    contentDescription = "主题色",
+                    tint = muted,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
             Text(
                 "退出",
                 color = c.danger,

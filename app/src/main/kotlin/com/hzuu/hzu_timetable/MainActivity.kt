@@ -17,24 +17,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hzuu.hzu_timetable.ui.AppScreen
 import com.hzuu.hzu_timetable.ui.AppViewModel
 import com.hzuu.hzu_timetable.ui.CampusShell
 import com.hzuu.hzu_timetable.ui.LoginScreen
-import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CampusTheme
+import com.hzuu.hzu_timetable.ui.theme.ThemeViewModel
+import com.hzuu.hzu_timetable.ui.theme.campusPalette
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
+    private val themeViewModel: ThemeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CampusTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    HzuApp(viewModel)
+            val seed by themeViewModel.seed.collectAsStateWithLifecycle()
+            CampusTheme(seed = seed) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = campusPalette().background,
+                ) {
+                    HzuApp(
+                        viewModel = viewModel,
+                        themeSeed = seed,
+                        onThemeSeedChange = themeViewModel::setSeed,
+                    )
                 }
             }
         }
@@ -42,12 +53,19 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun HzuApp(viewModel: AppViewModel) {
+private fun HzuApp(
+    viewModel: AppViewModel,
+    themeSeed: Color,
+    onThemeSeedChange: (Color) -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     // 无底部导航后，校园页与登录页一样吃完整 safeDrawing。
     val insets = WindowInsets.safeDrawing
-    Scaffold(contentWindowInsets = insets) { padding ->
+    Scaffold(
+        contentWindowInsets = insets,
+        containerColor = campusPalette().background,
+    ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -69,6 +87,8 @@ private fun HzuApp(viewModel: AppViewModel) {
                 state.screen == AppScreen.Campus -> {
                     CampusShell(
                         repository = viewModel.repository(),
+                        themeSeed = themeSeed,
+                        onThemeSeedChange = onThemeSeedChange,
                         onSignOut = viewModel::signOut,
                     )
                 }

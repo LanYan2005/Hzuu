@@ -1,8 +1,6 @@
 # 贺州学院
 
-校园生活的综合收纳与管理入口。当前交付为 **Android 原生（Kotlin + Jetpack Compose）**。
-
-Flutter 版本已独立到 `D:\Agent_develop\HzuFlutter`，本仓库不再包含 Flutter 代码。
+校园生活的综合收纳与管理入口。**Android 原生（Kotlin + Jetpack Compose）**。
 
 ## 构建与运行
 
@@ -21,6 +19,7 @@ Android Studio 打开本仓库根目录即可同步 Gradle 并运行到真机/�
 - CAS → 教务 SSO → `JSESSIONID` → 个人课表（对齐既有 HAR 流程）
 - 记住账号密码（EncryptedSharedPreferences）
 - 会话恢复 / 退出登录
+- 主题色调色盘（预设 + HSL/HEX 自定义，本地持久化）
 
 ## 技术栈
 

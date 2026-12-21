@@ -58,11 +58,10 @@ import com.hzuu.hzu_timetable.data.model.AuthException
 import com.hzuu.hzu_timetable.data.model.Lesson
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
+import com.hzuu.hzu_timetable.data.model.PeriodAxis
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
-import com.hzuu.hzu_timetable.ui.theme.LightCampusPalette
 import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CoursePalette
-import com.hzuu.hzu_timetable.ui.theme.PeriodAxis
 import java.time.LocalDate
 
 private enum class TimetablePane { Week, Today, Courses }
@@ -111,11 +110,11 @@ fun TimetableScreen(
 
     val data = week
     val periodCount = remember(data) {
-        var max = 11
+        var max = PeriodAxis.COUNT
         data?.lessonsByDay?.values?.forEach { list ->
             list.forEach { if (it.lastPeriod > max) max = it.lastPeriod }
         }
-        max.coerceIn(11, 12)
+        max.coerceAtLeast(PeriodAxis.COUNT)
     }
     val isThisWeek = weekIndex == repository.referenceWeek
     val headerTitle = when (pane) {
@@ -240,21 +239,18 @@ fun TimetableScreen(
                     label = "周课表",
                     selected = pane == TimetablePane.Week,
                     modifier = Modifier.weight(1f),
-                    muted = muted,
                     onClick = { pane = TimetablePane.Week },
                 )
                 SegmentTab(
                     label = "今日日程",
                     selected = pane == TimetablePane.Today,
                     modifier = Modifier.weight(1f),
-                    muted = muted,
                     onClick = { pane = TimetablePane.Today },
                 )
                 SegmentTab(
                     label = "全部课程",
                     selected = pane == TimetablePane.Courses,
                     modifier = Modifier.weight(1f),
-                    muted = muted,
                     onClick = { pane = TimetablePane.Courses },
                 )
             }
@@ -428,7 +424,6 @@ private fun SegmentTab(
     label: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
-    muted: Color = LightCampusPalette.muted,
     onClick: () -> Unit,
 ) {
     val c = campusPalette()
@@ -443,7 +438,7 @@ private fun SegmentTab(
     ) {
         Text(
             label,
-            color = if (selected) Color.White else muted,
+            color = if (selected) Color.White else c.muted,
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         )
@@ -660,7 +655,7 @@ private fun QingTongWeekGrid(
         Row(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.width(timeCol)) {
                 for (p in 1..periodCount) {
-                    val evening = p >= 9
+                    val evening = PeriodAxis.isEvening(p)
                     Column(
                         modifier = Modifier
                             .height(rowHeight)

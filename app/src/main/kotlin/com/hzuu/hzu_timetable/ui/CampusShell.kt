@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 
 /** 保留枚举以兼容旧状态；首页入口已改为二级页覆盖，不再使用底部 Tab。 */
@@ -19,9 +20,12 @@ private enum class CampusOverlay { Timetable, Notices, Grades, Exams, EmptyRooms
 @Composable
 fun CampusShell(
     repository: TimetableRepository,
+    themeSeed: Color,
+    onThemeSeedChange: (Color) -> Unit,
     onSignOut: () -> Unit,
 ) {
     var overlay by remember { mutableStateOf<CampusOverlay?>(null) }
+    var showThemePicker by remember { mutableStateOf(false) }
 
     // 系统返回：先关二级页，避免直接退出 App。
     BackHandler(enabled = overlay != null) {
@@ -62,8 +66,17 @@ fun CampusShell(
                 onOpenGrades = { overlay = CampusOverlay.Grades },
                 onOpenExams = { overlay = CampusOverlay.Exams },
                 onOpenEmptyRooms = { overlay = CampusOverlay.EmptyRooms },
+                onOpenThemePicker = { showThemePicker = true },
                 onSignOut = onSignOut,
             )
         }
+    }
+
+    if (showThemePicker) {
+        ThemePickerSheet(
+            seed = themeSeed,
+            onSeedChange = onThemeSeedChange,
+            onDismiss = { showThemePicker = false },
+        )
     }
 }

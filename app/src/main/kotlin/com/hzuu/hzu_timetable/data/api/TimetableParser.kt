@@ -1,6 +1,7 @@
 package com.hzuu.hzu_timetable.data.api
 
 import com.hzuu.hzu_timetable.data.model.Lesson
+import com.hzuu.hzu_timetable.data.model.PeriodAxis
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
 import org.json.JSONObject
 import java.time.LocalDate
@@ -115,21 +116,8 @@ class TimetableParser {
     }
 
     private fun periodTime(first: Int, last: Int): Pair<String, String> {
-        val start = when {
-            first == 1 -> "08:00"
-            first <= 2 -> "08:55"
-            first <= 4 -> "10:00"
-            first <= 6 -> "14:30"
-            first <= 8 -> "16:25"
-            else -> "19:30"
-        }
-        val end = when {
-            last <= 2 -> "09:40"
-            last <= 4 -> "11:40"
-            last <= 6 -> "16:10"
-            last <= 8 -> "18:10"
-            else -> "21:15"
-        }
+        val start = PeriodAxis.startOf(first.coerceIn(1, PeriodAxis.COUNT))
+        val end = PeriodAxis.endOf(last.coerceIn(1, PeriodAxis.COUNT))
         return start to end
     }
 }

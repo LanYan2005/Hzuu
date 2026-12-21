@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.api.EmptyRoomApi
 import com.hzuu.hzu_timetable.data.model.EmptyRoomItem
 import com.hzuu.hzu_timetable.data.model.EmptyRoomQuery
+import com.hzuu.hzu_timetable.data.model.PeriodAxis
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.ui.theme.CampusColors
 import com.hzuu.hzu_timetable.ui.theme.campusPalette
@@ -244,7 +245,7 @@ fun EmptyRoomsScreen(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                (1..10).forEach { p ->
+                (1..PeriodAxis.COUNT).forEach { p ->
                     FilterChip(
                         label = "${p}节",
                         selected = p in periods,

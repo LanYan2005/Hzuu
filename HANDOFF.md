@@ -1,16 +1,12 @@
 # 贺州学院项目交接
 
-更新日期：2026-12-20（UTC+8）
+更新日期：2026-12-21（UTC+8）
 项目路径：`D:\Agent_develop\Hzuu`  
 包名：`com.hzuu.hzu_timetable`
 
 ## 当前形态
 
-主线为 **Android 原生（Kotlin + Jetpack Compose）**。
-
-- 工程根目录即为 Gradle 工程（`settings.gradle.kts` + `app/`）
-- Flutter 版本在独立目录：`D:\Agent_develop\HzuFlutter`（本仓库已移除）
-- 迁移草稿：`.migration-dump/`（可删）
+纯 **Android 原生（Kotlin + Jetpack Compose）** Gradle 工程。
 
 ## 核心代码
 
@@ -20,6 +16,8 @@
 | 状态 | `ui/AppViewModel.kt` |
 | 登录 UI | `ui/LoginScreen.kt` |
 | 首页 | `ui/HomeScreen.kt` |
+| 主题色调色盘 | `ui/ThemePickerSheet.kt` + `ui/theme/CampusTheme.kt` |
+| 主题种子持久化 | `data/store/ThemeStore.kt` / `ui/theme/ThemeViewModel.kt` |
 | 课表 | `ui/TimetableScreen.kt` |
 | CAS 登录 | `data/auth/CampusAuthService.kt` |
 | 课表 API | `data/api/HzuTimetableApi.kt` |
