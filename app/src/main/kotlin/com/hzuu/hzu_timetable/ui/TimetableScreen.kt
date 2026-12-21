@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -301,7 +302,7 @@ fun TimetableScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(scroll)
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                .padding(horizontal = 4.dp, vertical = 8.dp),
                         ) {
                             QingTongWeekGrid(
                                 week = data,
@@ -599,157 +600,174 @@ private fun QingTongWeekGrid(
 
     val weekdayLabels = listOf("一", "二", "三", "四", "五", "六", "日")
     val dayCount = 7
-    val timeCol = 32.dp
-    val rowHeight = 52.dp
-    val gutter = 4.dp
+    val timeCol = 64.dp
+    val rowHeight = 86.dp
+    val gutter = 5.dp
     val today = LocalDate.now()
     val todayIndex = (0 until dayCount).firstOrNull { week.dateAt(it) == today } ?: -1
     val monthLabel = "${week.monday.monthValue}月"
+    val gridHeight = rowHeight * periodCount + gutter * (periodCount - 1).coerceAtLeast(0)
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier.width(timeCol),
-            contentAlignment = Alignment.Center,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                monthLabel,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-                color = muted,
-            )
-        }
-        for (d in 0 until dayCount) {
-            val date = week.dateAt(d)
-            val isToday = d == todayIndex
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 1.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (isToday) c.primaryFill else Color.Transparent)
-                    .padding(vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Box(
+                modifier = Modifier.width(timeCol),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    weekdayLabels[d],
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isToday) Color.White else muted,
-                )
-                Text(
-                    "%02d".format(date.dayOfMonth),
+                    monthLabel,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = if (isToday) Color.White.copy(alpha = 0.9f) else muted,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = muted,
                 )
             }
-        }
-    }
-
-    Spacer(Modifier.height(6.dp))
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.width(timeCol)) {
-                for (p in 1..periodCount) {
-                    val evening = PeriodAxis.isEvening(p)
-                    Column(
-                        modifier = Modifier
-                            .height(rowHeight)
-                            .fillMaxWidth()
-                            .padding(bottom = if (p < periodCount) gutter else 0.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            "$p",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (evening) c.primary else ink,
-                        )
-                        Text(
-                            PeriodAxis.starts.getOrElse(p - 1) { "" },
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = muted,
-                        )
-                    }
-                }
-            }
-
             for (d in 0 until dayCount) {
+                val date = week.dateAt(d)
                 val isToday = d == todayIndex
-                Box(
+                Column(
                     modifier = Modifier
                         .weight(1f)
-                        .height(rowHeight * periodCount + gutter * (periodCount - 1).coerceAtLeast(0))
                         .padding(horizontal = 1.dp)
-                        .then(
-                            if (isToday) {
-                                Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(
-                                        if (dark) {
-                                            c.surfaceVariant.copy(alpha = 0.18f)
-                                        } else {
-                                            c.surfaceVariant.copy(alpha = 0.35f)
-                                        },
-                                    )
-                            } else {
-                                Modifier
-                            },
-                        ),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isToday) c.primaryFill else Color.Transparent)
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    for (lesson in week.lessonsAt(d)) {
-                        if (lesson.firstPeriod > periodCount) continue
-                        val start = (lesson.firstPeriod - 1).coerceAtLeast(0)
-                        val end = lesson.lastPeriod.coerceAtMost(periodCount)
-                        val span = (end - start).coerceAtLeast(1)
-                        val (bg, fg) = CoursePalette.tileOf(lesson.name, dark)
+                    Text(
+                        weekdayLabels[d],
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isToday) Color.White else muted,
+                    )
+                    Text(
+                        "%02d".format(date.dayOfMonth),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 13.sp,
+                        color = if (isToday) Color.White.copy(alpha = 0.92f) else muted,
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val dayWidth = (maxWidth - timeCol) / dayCount
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.width(timeCol)) {
+                    for (p in 1..periodCount) {
+                        val evening = PeriodAxis.isEvening(p)
+                        val start = PeriodAxis.starts.getOrElse(p - 1) { "" }
+                        val end = PeriodAxis.ends.getOrElse(p - 1) { "" }
                         Column(
                             modifier = Modifier
-                                .padding(
-                                    top = (rowHeight + gutter) * start,
-                                    start = 1.dp,
-                                    end = 1.dp,
-                                )
-                                .height(rowHeight * span + gutter * (span - 1))
+                                .height(rowHeight)
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(bg)
-                                .border(1.dp, outline.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-                                .clickable { onLessonClick(lesson, d) }
-                                .padding(4.dp),
-                            verticalArrangement = Arrangement.SpaceBetween,
+                                .padding(bottom = if (p < periodCount) gutter else 0.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                         ) {
                             Text(
-                                lesson.name,
-                                color = fg,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                lineHeight = 13.sp,
+                                "$p",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (evening) c.primary else ink,
                             )
-                            Column {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                start,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = muted,
+                            )
+                            Text(
+                                end,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                                color = muted.copy(alpha = 0.85f),
+                            )
+                        }
+                    }
+                }
+
+                for (d in 0 until dayCount) {
+                    val isToday = d == todayIndex
+                    Box(
+                        modifier = Modifier
+                            .width(dayWidth)
+                            .height(gridHeight)
+                            .padding(horizontal = 1.5.dp)
+                            .then(
+                                if (isToday) {
+                                    Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(
+                                            if (dark) {
+                                                c.surfaceVariant.copy(alpha = 0.18f)
+                                            } else {
+                                                c.surfaceVariant.copy(alpha = 0.35f)
+                                            },
+                                        )
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    ) {
+                        for (lesson in week.lessonsAt(d)) {
+                            if (lesson.firstPeriod > periodCount) continue
+                            val start = (lesson.firstPeriod - 1).coerceAtLeast(0)
+                            val end = lesson.lastPeriod.coerceAtMost(periodCount)
+                            val span = (end - start).coerceAtLeast(1)
+                            val (bg, fg) = CoursePalette.tileOf(lesson.name, dark)
+                            Column(
+                                modifier = Modifier
+                                    .padding(
+                                        top = (rowHeight + gutter) * start,
+                                        start = 1.dp,
+                                        end = 1.dp,
+                                    )
+                                    .height(rowHeight * span + gutter * (span - 1))
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(bg)
+                                    .border(1.dp, outline.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                                    .clickable { onLessonClick(lesson, d) }
+                                    .padding(horizontal = 5.dp, vertical = 6.dp),
+                                verticalArrangement = Arrangement.SpaceBetween,
+                            ) {
                                 Text(
-                                    lesson.place,
+                                    lesson.name,
                                     color = fg,
-                                    fontSize = 9.sp,
-                                    maxLines = 1,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = if (span >= 2) 3 else 2,
                                     overflow = TextOverflow.Ellipsis,
+                                    lineHeight = 15.sp,
                                 )
-                                Text(
-                                    lesson.teacher,
-                                    color = fg.copy(alpha = 0.8f),
-                                    fontSize = 9.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                                Column {
+                                    Text(
+                                        "${lesson.startsAt}–${lesson.endsAt}",
+                                        color = fg,
+                                        fontSize = 10.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Clip,
+                                    )
+                                    Text(
+                                        lesson.place,
+                                        color = fg.copy(alpha = 0.9f),
+                                        fontSize = 10.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
                     }

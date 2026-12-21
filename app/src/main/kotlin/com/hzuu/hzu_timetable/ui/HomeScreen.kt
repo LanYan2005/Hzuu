@@ -143,8 +143,11 @@ fun HomeScreen(
         loading = false
     }
 
+    val nowMin = rememberNowMinutes()
     val todayLessons = remember(week) { todayLessonsOf(week) }
-    val next = remember(todayLessons) { upcomingLesson(todayLessons) }
+    val ongoing = remember(todayLessons, nowMin) { currentLesson(todayLessons, nowMin) }
+    val next = remember(todayLessons, nowMin) { nextUpcomingLesson(todayLessons, nowMin) }
+    val focus = ongoing ?: next
     val weekLessonCount = remember(week) {
         if (week == null) 0 else (0 until 7).sumOf { week!!.lessonsAt(it).size }
     }
@@ -279,13 +282,18 @@ fun HomeScreen(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Next class card — stitch _4
+            // 焦点课卡片：上课中优先，否则下一节
             val cardTitle: String
             val cardBody: String
             val cardMeta: String
             when {
+                ongoing != null -> {
+                    cardMeta = "正在上课 · ${ongoing.startsAt}–${ongoing.endsAt}"
+                    cardTitle = ongoing.name
+                    cardBody = "${ongoing.place} · ${ongoing.teacher}"
+                }
                 next != null -> {
-                    cardMeta = "今日下节 · ${next.startsAt}"
+                    cardMeta = "下一节 · ${next.startsAt}–${next.endsAt}"
                     cardTitle = next.name
                     cardBody = "${next.place} · ${next.teacher}"
                 }
@@ -395,11 +403,11 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 ReminderRow(
-                    title = todayStatusTitle(todayLessons),
-                    body = todaySummaryLine(todayLessons),
-                    chip = if (todayLessons.isEmpty()) "无课" else if (next == null) "已上完" else "进行中",
-                    chipBg = if (next != null) c.tileAmber else c.badgeBg,
-                    chipFg = if (next != null) c.onTileAmber else c.badgeFg,
+                    title = todayStatusTitle(todayLessons, nowMin),
+                    body = todaySummaryLine(todayLessons, nowMin),
+                    chip = todayStatusChip(todayLessons, nowMin),
+                    chipBg = if (focus != null) c.tileAmber else c.badgeBg,
+                    chipFg = if (focus != null) c.onTileAmber else c.badgeFg,
                     surface = surfaceLowest,
                     outline = outline,
                     ink = ink,

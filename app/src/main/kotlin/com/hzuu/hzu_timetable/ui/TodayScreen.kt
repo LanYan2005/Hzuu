@@ -82,10 +82,13 @@ fun TodayScreen(
         loading = false
     }
 
+    val nowMin = rememberNowMinutes()
     val lessons = remember(week) { todayLessonsOf(week) }
-    val next = remember(lessons) { upcomingLesson(lessons) }
-    val statusTitle = remember(lessons) { todayStatusTitle(lessons) }
-    val summary = remember(lessons) { todaySummaryLine(lessons) }
+    val ongoing = remember(lessons, nowMin) { currentLesson(lessons, nowMin) }
+    val next = remember(lessons, nowMin) { nextUpcomingLesson(lessons, nowMin) }
+    val focus = ongoing ?: next
+    val statusTitle = remember(lessons, nowMin) { todayStatusTitle(lessons, nowMin) }
+    val summary = remember(lessons, nowMin) { todaySummaryLine(lessons, nowMin) }
 
     Column(
         modifier = Modifier
@@ -174,17 +177,23 @@ fun TodayScreen(
                             bannerTitle = "今日无课"
                             bannerBody = "今天没有课程安排，休息一下也好。"
                         }
-                        next == null -> {
+                        ongoing != null -> {
+                            bannerBg = c.tileAmber
+                            bannerFg = c.onTileAmber
+                            bannerTitle = "正在上课 · ${ongoing.startsAt}–${ongoing.endsAt}"
+                            bannerBody = "${ongoing.name} · ${ongoing.place}"
+                        }
+                        next != null -> {
+                            bannerBg = c.tileAmber
+                            bannerFg = c.onTileAmber
+                            bannerTitle = "下一节 · ${next.startsAt}–${next.endsAt}"
+                            bannerBody = "${next.name} · ${next.place}"
+                        }
+                        else -> {
                             bannerBg = c.tileSage
                             bannerFg = c.onTileSage
                             bannerTitle = "今日课已上完"
                             bannerBody = "今天的 ${lessons.size} 节课都结束了。"
-                        }
-                        else -> {
-                            bannerBg = c.tileAmber
-                            bannerFg = c.onTileAmber
-                            bannerTitle = "下一节课 · ${next.startsAt} 开始"
-                            bannerBody = "${next.name} · ${next.place}"
                         }
                     }
                     Column(
@@ -196,7 +205,7 @@ fun TodayScreen(
                             .padding(16.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (next != null) {
+                            if (focus != null) {
                                 Icon(
                                     Icons.Filled.NotificationsActive,
                                     contentDescription = null,
@@ -212,9 +221,9 @@ fun TodayScreen(
                                 fontSize = 13.sp,
                                 modifier = Modifier.weight(1f),
                             )
-                            if (next != null) {
+                            if (focus != null) {
                                 Text(
-                                    next.periods,
+                                    focus.periods,
                                     fontFamily = FontFamily.Monospace,
                                     color = bannerFg,
                                     fontSize = 11.sp,
@@ -222,9 +231,9 @@ fun TodayScreen(
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        if (next != null) {
+                        if (focus != null) {
                             Text(
-                                next.name,
+                                focus.name,
                                 color = bannerFg,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
@@ -238,7 +247,7 @@ fun TodayScreen(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                Text(next.place, color = bannerFg, fontSize = 13.sp)
+                                Text(focus.place, color = bannerFg, fontSize = 13.sp)
                                 Spacer(Modifier.width(12.dp))
                                 Icon(
                                     Icons.Filled.Person,
@@ -247,7 +256,7 @@ fun TodayScreen(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                Text(next.teacher, color = bannerFg, fontSize = 13.sp)
+                                Text(focus.teacher, color = bannerFg, fontSize = 13.sp)
                             }
                         } else {
                             Text(bannerBody, color = bannerFg.copy(alpha = 0.9f), fontSize = 14.sp)
@@ -285,13 +294,9 @@ fun TodayScreen(
                         }
                     } else {
                         lessons.forEach { lesson ->
-                            val status = lessonStatus(lesson)
+                            val status = lessonStatus(lesson, nowMin)
                             val (bg, fg) = CoursePalette.tileOf(lesson.name, dark)
-                            val statusLabel = when (status) {
-                                LessonStatus.Upcoming -> "未开始"
-                                LessonStatus.Ongoing -> "进行中"
-                                LessonStatus.Done -> "已结束"
-                            }
+                            val chip = statusLabel(status)
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -317,7 +322,7 @@ fun TodayScreen(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        statusLabel,
+                                        chip,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(999.dp))
                                             .background(surfaceLowest.copy(alpha = 0.85f))
