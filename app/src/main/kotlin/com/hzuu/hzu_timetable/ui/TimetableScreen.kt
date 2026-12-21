@@ -10,16 +10,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -110,13 +109,6 @@ fun TimetableScreen(
     }
 
     val data = week
-    val periodCount = remember(data) {
-        var max = PeriodAxis.COUNT
-        data?.lessonsByDay?.values?.forEach { list ->
-            list.forEach { if (it.lastPeriod > max) max = it.lastPeriod }
-        }
-        max.coerceAtLeast(PeriodAxis.COUNT)
-    }
     val isThisWeek = weekIndex == repository.referenceWeek
     val headerTitle = when (pane) {
         TimetablePane.Week -> "第 $weekIndex 周"
@@ -129,13 +121,13 @@ fun TimetableScreen(
             .fillMaxSize()
             .background(paper),
     ) {
-        // Stitch _1 / _2 / _3 shared header
+        // Stitch weekly-schedule compact header
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(surfaceLowest)
-                .border(1.dp, outline.copy(alpha = 0.55f))
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .background(if (dark) c.surfaceLow else surfaceLowest)
+                .border(1.dp, outline.copy(alpha = if (dark) 0.6f else 0.55f))
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
@@ -143,7 +135,7 @@ fun TimetableScreen(
                         onClick = onBack,
                         enabled = true,
                         outline = outline,
-                        surface = surfaceLow,
+                        surface = if (dark) c.surfaceContainer else surfaceLow,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
@@ -158,42 +150,46 @@ fun TimetableScreen(
                     Text(
                         "${repository.termLabel} · 贺州学院",
                         color = muted,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         maxLines = 1,
+                        lineHeight = 13.sp,
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable(
-                            enabled = pane == TimetablePane.Week,
-                            onClick = { showWeekPicker = true },
-                        ),
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .clickable(
+                                enabled = pane == TimetablePane.Week,
+                                onClick = { showWeekPicker = true },
+                            ),
                     ) {
                         Text(
                             text = headerTitle,
-                            fontSize = 22.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = ink,
-                            letterSpacing = (-0.25).sp,
+                            lineHeight = 24.sp,
                         )
-                        if (pane == TimetablePane.Week && isThisWeek) {
+                        if (pane == TimetablePane.Week) {
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "本周",
+                                text = if (isThisWeek) "本周" else "非本周",
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(c.badgeBg)
+                                    .background(
+                                        if (isThisWeek) c.tileEmerald else c.surfaceContainer,
+                                    )
                                     .padding(horizontal = 8.dp, vertical = 2.dp),
-                                color = c.badgeFg,
-                                fontSize = 10.sp,
+                                color = if (isThisWeek) c.onTileEmerald else muted,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
+                                lineHeight = 13.sp,
                             )
-                        }
-                        if (pane == TimetablePane.Week) {
                             Icon(
                                 Icons.Filled.ExpandMore,
                                 contentDescription = "选择周次",
                                 tint = muted,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
@@ -203,7 +199,7 @@ fun TimetableScreen(
                         onClick = { if (weekIndex > 1) weekIndex -= 1 },
                         enabled = weekIndex > 1 && !loading,
                         outline = outline,
-                        surface = surfaceLow,
+                        surface = if (dark) c.surfaceContainer else surfaceLow,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -211,12 +207,12 @@ fun TimetableScreen(
                             tint = ink,
                         )
                     }
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(4.dp))
                     RoundIconBtn(
                         onClick = { if (weekIndex < repository.weekCount) weekIndex += 1 },
                         enabled = weekIndex < repository.weekCount && !loading,
                         outline = outline,
-                        surface = surfaceLow,
+                        surface = if (dark) c.surfaceContainer else surfaceLow,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -227,14 +223,14 @@ fun TimetableScreen(
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(999.dp))
-                    .background(surfaceLow)
-                    .border(1.dp, outline.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
-                    .padding(3.dp),
+                    .background(if (dark) c.surfaceContainer else surfaceLow)
+                    .border(1.dp, outline.copy(alpha = if (dark) 0.6f else 0.55f), RoundedCornerShape(999.dp))
+                    .padding(2.dp),
             ) {
                 SegmentTab(
                     label = "周课表",
@@ -297,24 +293,18 @@ fun TimetableScreen(
                         }
                     }
                     data != null -> {
-                        val scroll = rememberScrollState()
-                        Column(
+                        QingTongWeekGrid(
+                            week = data,
+                            periodCount = PeriodAxis.COUNT,
+                            dark = dark,
+                            ink = ink,
+                            muted = muted,
+                            outline = outline,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .verticalScroll(scroll)
-                                .padding(horizontal = 4.dp, vertical = 8.dp),
-                        ) {
-                            QingTongWeekGrid(
-                                week = data,
-                                periodCount = periodCount,
-                                dark = dark,
-                                ink = ink,
-                                muted = muted,
-                                outline = outline,
-                                onLessonClick = { lesson, day -> selected = lesson to day },
-                            )
-                            Spacer(Modifier.height(24.dp))
-                        }
+                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                            onLessonClick = { lesson, day -> selected = lesson to day },
+                        )
                     }
                 }
             }
@@ -428,20 +418,24 @@ private fun SegmentTab(
     onClick: () -> Unit,
 ) {
     val c = campusPalette()
+    // 浅色：primary；深色：primaryContainer（对齐 Stitch 稿）
+    val selectedBg = if (c.isDark) c.primaryContainer else c.primary
+    val selectedFg = Color.White
 
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) c.primaryFill else Color.Transparent)
+            .background(if (selected) selectedBg else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(vertical = 7.dp),
+            .padding(vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
-            color = if (selected) Color.White else c.muted,
+            color = if (selected) selectedFg else c.muted,
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            lineHeight = 14.sp,
         )
     }
 }
@@ -594,24 +588,31 @@ private fun QingTongWeekGrid(
     ink: Color,
     muted: Color,
     outline: Color,
+    modifier: Modifier = Modifier,
     onLessonClick: (Lesson, Int) -> Unit,
 ) {
     val c = campusPalette()
 
     val weekdayLabels = listOf("一", "二", "三", "四", "五", "六", "日")
     val dayCount = 7
-    val timeCol = 64.dp
-    val rowHeight = 86.dp
-    val gutter = 5.dp
+    val timeCol = 36.dp
+    val gap = 2.dp
     val today = LocalDate.now()
     val todayIndex = (0 until dayCount).firstOrNull { week.dateAt(it) == today } ?: -1
     val monthLabel = "${week.monday.monthValue}月"
-    val gridHeight = rowHeight * periodCount + gutter * (periodCount - 1).coerceAtLeast(0)
+    val todayHeaderBg = if (dark) c.primaryContainer else c.primary
+    val todayColBg = if (dark) {
+        c.surfaceVariant.copy(alpha = 0.25f)
+    } else {
+        c.surfaceVariant.copy(alpha = 0.35f)
+    }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxSize()) {
+        // 7-Day weekday strip
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(gap),
         ) {
             Box(
                 modifier = Modifier.width(timeCol),
@@ -621,8 +622,8 @@ private fun QingTongWeekGrid(
                     monthLabel,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
                     color = muted,
+                    lineHeight = 13.sp,
                 )
             }
             for (d in 0 until dayCount) {
@@ -631,66 +632,88 @@ private fun QingTongWeekGrid(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = 1.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isToday) c.primaryFill else Color.Transparent)
-                        .padding(vertical = 8.dp),
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(if (isToday) todayHeaderBg else Color.Transparent)
+                        .padding(vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
                         weekdayLabels[d],
-                        fontSize = 14.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = if (isToday) Color.White else muted,
+                        lineHeight = 13.sp,
                     )
                     Text(
                         "%02d".format(date.dayOfMonth),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp,
-                        color = if (isToday) Color.White.copy(alpha = 0.92f) else muted,
+                        fontSize = 12.sp,
+                        color = if (isToday) Color.White.copy(alpha = 0.95f) else muted,
+                        lineHeight = 13.sp,
                     )
                 }
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
 
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val dayWidth = (maxWidth - timeCol) / dayCount
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.width(timeCol)) {
+        // 12 equal rows fitting remaining viewport (Stitch: flex-1 grid)
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
+            val rowHeight = maxHeight / periodCount
+            val dayWidth = (maxWidth - timeCol - gap * dayCount) / dayCount
+
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                Column(modifier = Modifier.width(timeCol).fillMaxHeight()) {
                     for (p in 1..periodCount) {
                         val evening = PeriodAxis.isEvening(p)
                         val start = PeriodAxis.starts.getOrElse(p - 1) { "" }
                         val end = PeriodAxis.ends.getOrElse(p - 1) { "" }
+                        val strongDivider = p == 5 || p == 9
                         Column(
                             modifier = Modifier
                                 .height(rowHeight)
                                 .fillMaxWidth()
-                                .padding(bottom = if (p < periodCount) gutter else 0.dp),
+                                .border(
+                                    width = if (p < periodCount) 0.5.dp else 0.dp,
+                                    color = outline.copy(
+                                        alpha = when {
+                                            !strongDivider && p < periodCount -> if (dark) 0.35f else 0.5f
+                                            strongDivider -> if (dark) 0.7f else 1f
+                                            else -> 0f
+                                        },
+                                    ),
+                                ),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
                             Text(
                                 "$p",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = if (evening) c.primary else ink,
+                                lineHeight = 13.sp,
                             )
-                            Spacer(Modifier.height(2.dp))
                             Text(
                                 start,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
+                                fontSize = 10.sp,
                                 color = muted,
+                                lineHeight = 11.sp,
                             )
                             Text(
                                 end,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
-                                color = muted.copy(alpha = 0.85f),
+                                fontSize = 10.sp,
+                                color = muted.copy(alpha = 0.75f),
+                                lineHeight = 11.sp,
                             )
                         }
                     }
@@ -701,19 +724,12 @@ private fun QingTongWeekGrid(
                     Box(
                         modifier = Modifier
                             .width(dayWidth)
-                            .height(gridHeight)
-                            .padding(horizontal = 1.5.dp)
+                            .fillMaxHeight()
                             .then(
                                 if (isToday) {
                                     Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(
-                                            if (dark) {
-                                                c.surfaceVariant.copy(alpha = 0.18f)
-                                            } else {
-                                                c.surfaceVariant.copy(alpha = 0.35f)
-                                            },
-                                        )
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(todayColBg)
                                 } else {
                                     Modifier
                                 },
@@ -721,24 +737,24 @@ private fun QingTongWeekGrid(
                     ) {
                         for (lesson in week.lessonsAt(d)) {
                             if (lesson.firstPeriod > periodCount) continue
-                            val start = (lesson.firstPeriod - 1).coerceAtLeast(0)
-                            val end = lesson.lastPeriod.coerceAtMost(periodCount)
-                            val span = (end - start).coerceAtLeast(1)
+                            val startIdx = (lesson.firstPeriod - 1).coerceAtLeast(0)
+                            val endIdx = lesson.lastPeriod.coerceAtMost(periodCount)
+                            val span = (endIdx - startIdx).coerceAtLeast(1)
                             val (bg, fg) = CoursePalette.tileOf(lesson.name, dark)
                             Column(
                                 modifier = Modifier
-                                    .padding(
-                                        top = (rowHeight + gutter) * start,
-                                        start = 1.dp,
-                                        end = 1.dp,
-                                    )
-                                    .height(rowHeight * span + gutter * (span - 1))
+                                    .padding(top = rowHeight * startIdx)
+                                    .height((rowHeight * span - gap).coerceAtLeast(0.dp))
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(6.dp))
                                     .background(bg)
-                                    .border(1.dp, outline.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                                    .border(
+                                        1.dp,
+                                        outline.copy(alpha = if (dark) 0.5f else 0.6f),
+                                        RoundedCornerShape(6.dp),
+                                    )
                                     .clickable { onLessonClick(lesson, d) }
-                                    .padding(horizontal = 5.dp, vertical = 6.dp),
+                                    .padding(4.dp),
                                 verticalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
@@ -748,24 +764,24 @@ private fun QingTongWeekGrid(
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = if (span >= 2) 3 else 2,
                                     overflow = TextOverflow.Ellipsis,
-                                    lineHeight = 15.sp,
+                                    lineHeight = 13.sp,
                                 )
                                 Column {
                                     Text(
-                                        "${lesson.startsAt}–${lesson.endsAt}",
-                                        color = fg,
-                                        fontSize = 10.sp,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Clip,
-                                    )
-                                    Text(
                                         lesson.place,
-                                        color = fg.copy(alpha = 0.9f),
-                                        fontSize = 10.sp,
+                                        color = fg,
+                                        fontSize = 12.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
+                                        lineHeight = 13.sp,
+                                    )
+                                    Text(
+                                        lesson.teacher,
+                                        color = fg.copy(alpha = 0.8f),
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        lineHeight = 13.sp,
                                     )
                                 }
                             }
