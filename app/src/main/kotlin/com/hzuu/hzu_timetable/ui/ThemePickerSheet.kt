@@ -6,13 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,19 +17,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,20 +38,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.graphics.ColorUtils
-import com.hzuu.hzu_timetable.ui.theme.ThemePreset
+import com.hzuu.hzu_timetable.ui.theme.CampusMonoFont
 import com.hzuu.hzu_timetable.ui.theme.ThemePresets
 import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.parseThemeHex
 import com.hzuu.hzu_timetable.ui.theme.toThemeHex
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Stitch `_4` 主题调色盘 */
 @Composable
 fun ThemePickerSheet(
     seed: Color,
@@ -61,223 +58,191 @@ fun ThemePickerSheet(
     onDismiss: () -> Unit,
 ) {
     val c = campusPalette()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    var draft by remember(seed) { mutableStateOf(seed) }
+    var hex by remember(seed) { mutableStateOf(seed.toThemeHex()) }
+
+    fun select(color: Color) {
+        val next = color.copy(alpha = 1f)
+        draft = next
+        hex = next.toThemeHex()
+        onSeedChange(next)
+    }
+
+    AlertDialog(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
         containerColor = c.surfaceLowest,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-    ) {
-        ThemePickerBody(
-            initialSeed = seed,
-            currentSeed = seed,
-            onApply = onSeedChange,
-        )
-    }
-}
+        shape = RoundedCornerShape(16.dp),
+        title = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "主题调色盘",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = c.ink,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "选择你喜欢的首页强调色",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                    )
+                }
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = "关闭",
+                        tint = c.muted,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        },
+        text = {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    ThemePresets.forEach { preset ->
+                        val selected = (draft.toArgb() and 0xFFFFFF) ==
+                            (preset.seed.toArgb() and 0xFFFFFF)
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (selected) c.surfaceLow else Color.Transparent,
+                                )
+                                .border(
+                                    width = if (selected) 1.5.dp else 1.dp,
+                                    color = if (selected) c.primary else Color.Transparent,
+                                    shape = RoundedCornerShape(10.dp),
+                                )
+                                .clickable { select(preset.seed) }
+                                .padding(vertical = 8.dp, horizontal = 2.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(preset.seed),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = if (preset.seed.luminance() > 0.55f) {
+                                            Color(0xFF1B1C1A)
+                                        } else {
+                                            Color.White
+                                        },
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                preset.name,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.ink,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            )
+                        }
+                    }
+                }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ThemePickerBody(
-    initialSeed: Color,
-    currentSeed: Color,
-    onApply: (Color) -> Unit,
-) {
-    val c = campusPalette()
-    val initialHsl = remember(initialSeed) {
-        FloatArray(3).also { ColorUtils.colorToHSL(initialSeed.toArgb(), it) }
-    }
-    var hue by remember { mutableFloatStateOf(initialHsl[0]) }
-    var sat by remember {
-        mutableFloatStateOf(initialHsl[1].coerceIn(0.35f, 0.9f))
-    }
-    var light by remember {
-        mutableFloatStateOf(initialHsl[2].coerceIn(0.2f, 0.45f))
-    }
-    var hex by remember { mutableStateOf(initialSeed.toThemeHex()) }
+                Spacer(Modifier.height(16.dp))
 
-    val custom = remember(hue, sat, light) {
-        Color(ColorUtils.HSLToColor(floatArrayOf(hue, sat, light)))
-    }
-
-    fun applyColor(color: Color) {
-        onApply(color.copy(alpha = 1f))
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(color.toArgb(), hsl)
-        hue = hsl[0]
-        sat = hsl[1].coerceIn(0.35f, 0.9f)
-        light = hsl[2].coerceIn(0.2f, 0.45f)
-        hex = color.toThemeHex()
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 16.dp),
-    ) {
-        Text(
-            "主题色",
-            color = c.ink,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "选择预设或自定义颜色，立即应用到全站按钮与强调色。",
-            color = c.muted,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-        )
-        Spacer(Modifier.height(16.dp))
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            ThemePresets.forEach { preset ->
-                PresetChip(
-                    preset = preset,
-                    selected = (currentSeed.toArgb() and 0xFFFFFF) ==
-                        (preset.seed.toArgb() and 0xFFFFFF),
-                    onTap = { applyColor(preset.seed) },
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(c.surfaceLow)
+                        .border(1.dp, c.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "自定义颜色",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = c.ink,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "#${draft.toThemeHex()}",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = CampusMonoFont,
+                            ),
+                            color = c.muted,
+                        )
+                    }
+                    OutlinedTextField(
+                        value = hex,
+                        onValueChange = { raw ->
+                            hex = raw.filter { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }
+                                .take(6)
+                                .uppercase()
+                        },
+                        modifier = Modifier.width(108.dp),
+                        singleLine = true,
+                        prefix = { Text("#", color = c.muted) },
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Characters,
+                            imeAction = ImeAction.Done,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { parseThemeHex(hex)?.let(::select) },
+                        ),
+                        shape = RoundedCornerShape(999.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = c.surfaceLowest,
+                            unfocusedContainerColor = c.surfaceLowest,
+                            focusedBorderColor = c.primary,
+                            unfocusedBorderColor = c.outlineVariant,
+                            focusedTextColor = c.ink,
+                            unfocusedTextColor = c.ink,
+                            cursorColor = c.primary,
+                        ),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "选色",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(c.surfaceLowest)
+                            .border(1.dp, c.outlineVariant, RoundedCornerShape(999.dp))
+                            .clickable { parseThemeHex(hex)?.let(::select) }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        color = c.ink,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(999.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = c.primaryFill,
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(
+                    "完成",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color.White,
                 )
             }
-        }
-
-        Spacer(Modifier.height(20.dp))
-        Text(
-            "自定义",
-            color = c.ink,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(Modifier.height(10.dp))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(custom)
-                    .border(1.dp, c.outlineVariant, RoundedCornerShape(12.dp)),
-            )
-            Spacer(Modifier.width(12.dp))
-            OutlinedTextField(
-                value = hex,
-                onValueChange = { raw ->
-                    hex = raw.filter { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }
-                        .take(6)
-                        .uppercase()
-                },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                prefix = { Text("#", color = c.muted) },
-                placeholder = { Text("8B1A1F", color = c.muted.copy(alpha = 0.6f)) },
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Characters,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { parseThemeHex(hex)?.let(::applyColor) },
-                ),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = c.surfaceLow,
-                    unfocusedContainerColor = c.surfaceLow,
-                    focusedBorderColor = c.primary,
-                    unfocusedBorderColor = c.outlineVariant,
-                    focusedTextColor = c.ink,
-                    unfocusedTextColor = c.ink,
-                    cursorColor = c.primary,
-                ),
-            )
-            Spacer(Modifier.width(8.dp))
-            Button(
-                onClick = { applyColor(custom) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = c.primary,
-                    contentColor = c.onPrimary,
-                ),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.height(44.dp),
-            ) {
-                Text("应用")
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-        ThemeSlider("色相", hue, 0f, 360f, c) { hue = it }
-        ThemeSlider("饱和", sat, 0.35f, 0.9f, c) { sat = it }
-        ThemeSlider("明度", light, 0.18f, 0.48f, c) { light = it }
-    }
-}
-
-@Composable
-private fun ThemeSlider(
-    label: String,
-    value: Float,
-    min: Float,
-    max: Float,
-    c: com.hzuu.hzu_timetable.ui.theme.CampusPalette,
-    onChange: (Float) -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            label,
-            color = c.muted,
-            fontSize = 12.sp,
-            modifier = Modifier.width(36.dp),
-        )
-        Slider(
-            value = value.coerceIn(min, max),
-            onValueChange = onChange,
-            valueRange = min..max,
-            modifier = Modifier.weight(1f),
-            colors = SliderDefaults.colors(
-                thumbColor = c.primary,
-                activeTrackColor = c.primary,
-                inactiveTrackColor = c.outlineVariant,
-            ),
-        )
-    }
-}
-
-@Composable
-private fun PresetChip(
-    preset: ThemePreset,
-    selected: Boolean,
-    onTap: () -> Unit,
-) {
-    val c = campusPalette()
-    Column(
-        modifier = Modifier
-            .width(76.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(c.surfaceLow)
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = if (selected) c.primary else c.outlineVariant,
-                shape = RoundedCornerShape(12.dp),
-            )
-            .clickable(onClick = onTap)
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(preset.seed)
-                .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            preset.name,
-            color = c.ink,
-            fontSize = 11.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-        )
-    }
+        },
+    )
 }

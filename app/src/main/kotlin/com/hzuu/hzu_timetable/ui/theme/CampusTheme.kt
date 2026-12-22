@@ -20,15 +20,13 @@ data class ThemePreset(
     val seed: Color,
 )
 
+/** Stitch `_4` 主题调色盘五色 */
 val ThemePresets = listOf(
-    ThemePreset(id = "crimson", name = "学院红", seed = Color(0xFF93000B)),
-    ThemePreset(id = "wine", name = "酒红", seed = Color(0xFF6B1E2A)),
+    ThemePreset(id = "crimson", name = "赤红", seed = Color(0xFF93000B)),
+    ThemePreset(id = "emerald", name = "苍翠", seed = Color(0xFF146C43)),
+    ThemePreset(id = "azure", name = "湖蓝", seed = Color(0xFF0B57D0)),
+    ThemePreset(id = "violet", name = "暮紫", seed = Color(0xFF6D28D9)),
     ThemePreset(id = "amber", name = "琥珀", seed = Color(0xFFB45309)),
-    ThemePreset(id = "forest", name = "松绿", seed = Color(0xFF1B5E3B)),
-    ThemePreset(id = "teal", name = "青玉", seed = Color(0xFF0F6B6B)),
-    ThemePreset(id = "navy", name = "藏青", seed = Color(0xFF1E3A5F)),
-    ThemePreset(id = "indigo", name = "靛蓝", seed = Color(0xFF3730A3)),
-    ThemePreset(id = "slate", name = "青灰", seed = Color(0xFF3F4A5A)),
 )
 
 /** Stitch design_system.md · light.primary */
