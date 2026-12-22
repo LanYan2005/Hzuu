@@ -90,8 +90,8 @@ fun LoginScreen(
         ) {
             Spacer(Modifier.height(36.dp))
             Image(
-                // 勿用 adaptive mipmap/ic_launcher：Compose painterResource 会崩。
-                painter = painterResource(R.drawable.school_badge),
+                // 用普通 PNG，勿用 adaptive mipmap/ic_launcher（Compose painterResource 会崩）。
+                painter = painterResource(R.drawable.ic_launcher_source),
                 contentDescription = "贺州学院课表",
                 modifier = Modifier
                     .size(88.dp)
@@ -255,6 +255,14 @@ fun LoginScreen(
             Spacer(Modifier.height(48.dp))
             Text(
                 text = "贺州学院信息化办公室 · 统一身份认证",
+                color = muted,
+                fontSize = 11.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "问题反馈 QQ：3410310034",
                 color = muted,
                 fontSize = 11.sp,
                 textAlign = TextAlign.Center,
