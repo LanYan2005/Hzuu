@@ -90,7 +90,8 @@ fun LoginScreen(
         ) {
             Spacer(Modifier.height(36.dp))
             Image(
-                painter = painterResource(R.mipmap.ic_launcher),
+                // 勿用 adaptive mipmap/ic_launcher：Compose painterResource 会崩。
+                painter = painterResource(R.drawable.school_badge),
                 contentDescription = "贺州学院课表",
                 modifier = Modifier
                     .size(88.dp)

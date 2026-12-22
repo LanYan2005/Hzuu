@@ -37,9 +37,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val seed by themeViewModel.seed.collectAsStateWithLifecycle()
             CampusTheme(seed = seed) {
+                val bg = runCatching { campusPalette().background }
+                    .getOrElse { Color(0xFFFAF9F5) }
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = campusPalette().background,
+                    color = bg,
                 ) {
                     HzuApp(
                         viewModel = viewModel,

@@ -10,11 +10,15 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class ThemeViewModel(application: Application) : AndroidViewModel(application) {
     private val store = ThemeStore(application)
-    private val _seed = MutableStateFlow(store.readSeed())
+    private val _seed = MutableStateFlow(
+        runCatching { store.readSeed() }.getOrDefault(DefaultThemeSeed),
+    )
     val seed: StateFlow<Color> = _seed.asStateFlow()
 
     fun setSeed(color: Color) {
-        val normalized = color.copy(alpha = 1f)
+        val normalized = runCatching {
+            color.copy(alpha = 1f).asSafeThemeSeed(DefaultThemeSeed)
+        }.getOrDefault(DefaultThemeSeed)
         store.saveSeed(normalized)
         _seed.value = normalized
     }

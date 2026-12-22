@@ -75,13 +75,35 @@ fun Color.toThemeHex(): String {
     return rgb.toString(16).padStart(6, '0').uppercase()
 }
 
+/**
+ * 解析 #RRGGBB / AARRGGBB。必须走 [Color] 的 Int/ARGB 构造，
+ * 不能用 Color(Long)：那是 ColorLong 编码，低 32 位会被当成 ColorSpace，启动即崩。
+ */
 fun parseThemeHex(raw: String): Color? {
     var s = raw.trim()
     if (s.startsWith("#")) s = s.substring(1)
     return when (s.length) {
-        6 -> s.toIntOrNull(16)?.let { Color(0xFF000000L or it.toLong()) }
-        8 -> s.toLongOrNull(16)?.let { Color(it.toInt()) }
+        6 -> {
+            val rgb = s.toIntOrNull(16) ?: return null
+            Color(0xFF000000.toInt() or rgb)
+        }
+        8 -> {
+            val argb = s.toLongOrNull(16)?.toInt() ?: return null
+            Color(argb)
+        }
         else -> null
+    }
+}
+
+/** 校验主题种子是否可安全参与绘制；坏种子（旧版 ColorLong 误存）直接丢弃。 */
+fun Color.asSafeThemeSeed(fallback: Color = DefaultThemeSeed): Color {
+    return try {
+        // 触发 ColorSpace / toArgb；非法 ColorLong 会在这里炸。
+        toArgb()
+        colorSpace
+        this
+    } catch (_: Throwable) {
+        fallback
     }
 }
 
@@ -313,7 +335,9 @@ fun CampusTheme(
     content: @Composable () -> Unit,
 ) {
     val dark = isSystemInDarkTheme()
-    val palette = buildCampusPalette(seed, dark)
+    val safeSeed = seed.asSafeThemeSeed(DefaultThemeSeed)
+    val palette = runCatching { buildCampusPalette(safeSeed, dark) }
+        .getOrElse { if (dark) DarkCampusPalette else LightCampusPalette }
     val colors = if (dark) {
         darkColorScheme(
             primary = palette.primary,
@@ -351,7 +375,7 @@ fun CampusTheme(
     }
     CompositionLocalProvider(
         LocalCampusPalette provides palette,
-        LocalThemeSeed provides seed,
+        LocalThemeSeed provides safeSeed,
     ) {
         MaterialTheme(colorScheme = colors, content = content)
     }
