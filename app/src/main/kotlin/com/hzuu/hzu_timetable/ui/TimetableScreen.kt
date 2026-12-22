@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LocationOn
@@ -81,6 +82,7 @@ fun TimetableScreen(
     var selected by remember { mutableStateOf<Pair<Lesson, Int>?>(null) }
     var pane by remember { mutableStateOf(TimetablePane.Week) }
     var showWeekPicker by remember { mutableStateOf(false) }
+    var showAddCourse by remember { mutableStateOf(false) }
     val c = campusPalette()
     val dark = c.isDark
     val paper = c.background
@@ -218,6 +220,30 @@ fun TimetableScreen(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = "下一周",
                             tint = ink,
+                        )
+                    }
+                }
+                if (pane == TimetablePane.Courses) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(c.primaryFill)
+                            .clickable { showAddCourse = true }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            "添加",
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -407,6 +433,13 @@ fun TimetableScreen(
                 Spacer(Modifier.height(20.dp))
             }
         }
+    }
+
+    if (showAddCourse) {
+        AddCourseDialog(
+            onDismiss = { showAddCourse = false },
+            onConfirm = { showAddCourse = false },
+        )
     }
 }
 

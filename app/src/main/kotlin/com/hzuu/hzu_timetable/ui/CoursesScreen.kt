@@ -3,7 +3,6 @@ package com.hzuu.hzu_timetable.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,9 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
-import com.hzuu.hzu_timetable.ui.theme.CampusColors
 import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CoursePalette
 
@@ -52,6 +52,7 @@ fun CoursesScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var filter by remember { mutableStateOf(CourseFilter.All) }
+    var showAdd by remember { mutableStateOf(false) }
     val c = campusPalette()
     val dark = c.isDark
     val paper = c.background
@@ -92,24 +93,57 @@ fun CoursesScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "全部课程",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = ink,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onSignOut) {
-                        Text("退出", color = c.danger, fontSize = 13.sp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "${repository.termLabel} · 贺州学院",
+                            color = muted,
+                            fontSize = 12.sp,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "全部课程",
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ink,
+                            )
+                            if (allCourses.isNotEmpty()) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    "${allCourses.size} 门",
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(c.tileEmerald)
+                                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                                    color = c.onTileEmerald,
+                                    fontSize = 12.sp,
+                                )
+                            }
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(c.primaryFill)
+                            .clickable { showAdd = true }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            "添加",
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "本周课表汇总 · 第 ${repository.referenceWeek} 周",
-                    color = muted,
-                    fontSize = 12.sp,
-                )
-                Spacer(Modifier.height(12.dp))
             }
         }
         Row(
@@ -219,6 +253,13 @@ fun CoursesScreen(
                 }
             }
         }
+    }
+
+    if (showAdd) {
+        AddCourseDialog(
+            onDismiss = { showAdd = false },
+            onConfirm = { showAdd = false },
+        )
     }
 }
 

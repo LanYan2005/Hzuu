@@ -21,7 +21,7 @@ data class ThemePreset(
 )
 
 val ThemePresets = listOf(
-    ThemePreset(id = "crimson", name = "学院红", seed = Color(0xFF8B1A1F)),
+    ThemePreset(id = "crimson", name = "学院红", seed = Color(0xFF93000B)),
     ThemePreset(id = "wine", name = "酒红", seed = Color(0xFF6B1E2A)),
     ThemePreset(id = "amber", name = "琥珀", seed = Color(0xFFB45309)),
     ThemePreset(id = "forest", name = "松绿", seed = Color(0xFF1B5E3B)),
@@ -31,7 +31,8 @@ val ThemePresets = listOf(
     ThemePreset(id = "slate", name = "青灰", seed = Color(0xFF3F4A5A)),
 )
 
-val DefaultThemeSeed = Color(0xFF8B1A1F)
+/** Stitch design_system.md · light.primary */
+val DefaultThemeSeed = Color(0xFF93000B)
 
 data class CampusPalette(
     val isDark: Boolean,
@@ -252,11 +253,92 @@ fun buildCampusPalette(seed: Color, dark: Boolean): CampusPalette {
     )
 }
 
-val LightCampusPalette = buildCampusPalette(DefaultThemeSeed, dark = false)
-val DarkCampusPalette = buildCampusPalette(DefaultThemeSeed, dark = true)
+/** 与 stitch design_system.md 浅色 token 逐项对齐（默认学院红）。 */
+val LightCampusPalette = CampusPalette(
+    isDark = false,
+    primary = Color(0xFF93000B),
+    onPrimary = Color.White,
+    primaryFill = Color(0xFFB91C1C),
+    onPrimaryFill = Color.White,
+    primaryContainer = Color(0xFFB91C1C),
+    onPrimaryContainer = Color(0xFFFFCDC7),
+    secondary = Color(0xFF9B4500),
+    background = Color(0xFFFAF9F5),
+    surface = Color(0xFFFAF9F5),
+    surfaceLowest = Color(0xFFFFFFFF),
+    surfaceLow = Color(0xFFF4F4F0),
+    surfaceContainer = Color(0xFFEFEEEA),
+    surfaceHigh = Color(0xFFE9E8E4),
+    surfaceVariant = Color(0xFFFFDAD6),
+    ink = Color(0xFF1B1C1A),
+    muted = Color(0xFF5B403D),
+    outline = Color(0xFF8F6F6C),
+    outlineVariant = Color(0xFFE4BEB9),
+    danger = Color(0xFFBA1A1A),
+    badgeBg = Color(0xFFDDF4E8),
+    badgeFg = Color(0xFF003823),
+    tileEmerald = Color(0xFFDDF4E8),
+    onTileEmerald = Color(0xFF003823),
+    tileAmber = Color(0xFFFFEDE5),
+    onTileAmber = Color(0xFF532200),
+    tileRose = Color(0xFFFFEDEB),
+    onTileRose = Color(0xFF591B1D),
+    tileSage = Color(0xFFE9F4EA),
+    onTileSage = Color(0xFF29332C),
+    tileStone = Color(0xFFEFEEEA),
+    onTileStone = Color(0xFF2F312E),
+)
+
+/** 与 stitch design_system.md 深色 token 逐项对齐。 */
+val DarkCampusPalette = CampusPalette(
+    isDark = true,
+    primary = Color(0xFFFFB4AB),
+    onPrimary = Color(0xFF690005),
+    primaryFill = Color(0xFFB91C1C),
+    onPrimaryFill = Color.White,
+    primaryContainer = Color(0xFFB91C1C),
+    onPrimaryContainer = Color(0xFFFFCDC7),
+    secondary = Color(0xFFFFB68E),
+    background = Color(0xFF121412),
+    surface = Color(0xFF121412),
+    surfaceLowest = Color(0xFF0D0F0D),
+    surfaceLow = Color(0xFF1B1C1A),
+    surfaceContainer = Color(0xFF1F201E),
+    surfaceHigh = Color(0xFF292A28),
+    surfaceVariant = Color(0xFF5B403D),
+    ink = Color(0xFFE3E2DF),
+    muted = Color(0xFFE4BEB9),
+    outline = Color(0xFFAB8985),
+    outlineVariant = Color(0xFF5B403D),
+    danger = Color(0xFFFFB4AB),
+    badgeBg = Color(0xFF152E24),
+    badgeFg = Color(0xFFA8E5C7),
+    tileEmerald = Color(0xFF152E24),
+    onTileEmerald = Color(0xFFA8E5C7),
+    tileAmber = Color(0xFF342117),
+    onTileAmber = Color(0xFFFFD3B8),
+    tileRose = Color(0xFF361D20),
+    onTileRose = Color(0xFFFFC9CD),
+    tileSage = Color(0xFF1E2B22),
+    onTileSage = Color(0xFFC3DEC9),
+    tileStone = Color(0xFF252624),
+    onTileStone = Color(0xFFD8D9D5),
+)
 
 val LocalCampusPalette = staticCompositionLocalOf { LightCampusPalette }
 val LocalThemeSeed = staticCompositionLocalOf { DefaultThemeSeed }
+
+/** 默认学院红用稿面色板；其它种子走动态生成。 */
+fun resolveCampusPalette(seed: Color, dark: Boolean): CampusPalette {
+    val rgb = runCatching { seed.toArgb() and 0xFFFFFF }.getOrDefault(0x93000B)
+    val isBrand = rgb == 0x93000B || rgb == 0xB91C1C || rgb == 0x8B1A1F
+    return when {
+        isBrand && !dark -> LightCampusPalette
+        isBrand && dark -> DarkCampusPalette
+        else -> runCatching { buildCampusPalette(seed, dark) }
+            .getOrElse { if (dark) DarkCampusPalette else LightCampusPalette }
+    }
+}
 
 /** 兼容旧引用：固定浅色常量；深色请用 [campusPalette]。 */
 object CampusColors {
@@ -336,8 +418,7 @@ fun CampusTheme(
 ) {
     val dark = isSystemInDarkTheme()
     val safeSeed = seed.asSafeThemeSeed(DefaultThemeSeed)
-    val palette = runCatching { buildCampusPalette(safeSeed, dark) }
-        .getOrElse { if (dark) DarkCampusPalette else LightCampusPalette }
+    val palette = resolveCampusPalette(safeSeed, dark)
     val colors = if (dark) {
         darkColorScheme(
             primary = palette.primary,
@@ -377,6 +458,10 @@ fun CampusTheme(
         LocalCampusPalette provides palette,
         LocalThemeSeed provides safeSeed,
     ) {
-        MaterialTheme(colorScheme = colors, content = content)
+        MaterialTheme(
+            colorScheme = colors,
+            typography = CampusTypography,
+            content = content,
+        )
     }
 }

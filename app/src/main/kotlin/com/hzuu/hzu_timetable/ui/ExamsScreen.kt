@@ -2,7 +2,7 @@ package com.hzuu.hzu_timetable.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,16 +39,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.api.ExamApi
 import com.hzuu.hzu_timetable.data.model.ExamItem
 import com.hzuu.hzu_timetable.data.model.ExamPage
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
-import com.hzuu.hzu_timetable.ui.theme.CampusColors
 import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
+private enum class ExamFilter { All, Upcoming, Done }
+
+/** Stitch `_6` / `_13` 考试时间 */
 @Composable
 fun ExamsScreen(
     repository: TimetableRepository,
@@ -58,9 +60,9 @@ fun ExamsScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var previousYear by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf(ExamFilter.All) }
     val scope = rememberCoroutineScope()
     val c = campusPalette()
-    val dark = c.isDark
     val paper = c.background
     val surfaceLowest = c.surfaceLowest
     val ink = c.ink
@@ -73,6 +75,7 @@ fun ExamsScreen(
             loading = true
             error = null
             previousYear = prev
+            filter = ExamFilter.All
             runCatching { repository.fetchExams(previousYear = prev) }
                 .onSuccess { page = it }
                 .onFailure { error = it.message ?: "读取考试安排失败" }
@@ -85,6 +88,17 @@ fun ExamsScreen(
     }
 
     val data = page
+    val upcoming = remember(data, now) { data?.upcoming(now).orEmpty() }
+    val filtered = remember(data, filter, upcoming) {
+        when (filter) {
+            ExamFilter.All -> data?.items.orEmpty()
+            ExamFilter.Upcoming -> upcoming
+            ExamFilter.Done -> {
+                val upcomingKeys = upcoming.map { it.courseName to it.rawTime }.toSet()
+                data?.items?.filter { (it.courseName to it.rawTime) !in upcomingKeys }.orEmpty()
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -109,12 +123,6 @@ fun ExamsScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "考试时间",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = ink,
-                    )
-                    Text(
                         when {
                             loading -> "正在读取…"
                             data != null && data.fellBack -> "${data.termLabel} · 上学年"
@@ -122,12 +130,42 @@ fun ExamsScreen(
                             else -> "本学期考试"
                         },
                         color = muted,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    Text(
+                        "考试时间",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = ink,
                     )
                 }
                 TextButton(onClick = onSignOut) {
-                    Text("退出", color = c.danger, fontSize = 13.sp)
+                    Text("退出", color = c.danger, style = MaterialTheme.typography.labelLarge)
                 }
+            }
+            if (data != null && data.items.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                ) {
+                    ExamFilterChip(
+                        label = "全部 (${data.items.size})",
+                        selected = filter == ExamFilter.All,
+                        onClick = { filter = ExamFilter.All },
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    ExamFilterChip(
+                        label = "未考 (${upcoming.size})",
+                        selected = filter == ExamFilter.Upcoming,
+                        onClick = { filter = ExamFilter.Upcoming },
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    ExamFilterChip(
+                        label = "已考 (${data.items.size - upcoming.size})",
+                        selected = filter == ExamFilter.Done,
+                        onClick = { filter = ExamFilter.Done },
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
             }
         }
 
@@ -154,7 +192,7 @@ fun ExamsScreen(
                         Text(
                             if (previousYear) "上学年暂无考试安排" else "本学期暂未发布考试安排",
                             color = muted,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleMedium,
                         )
                         Spacer(Modifier.height(8.dp))
                         if (!previousYear) {
@@ -176,23 +214,26 @@ fun ExamsScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
-                    val upcoming = data.upcoming(now)
                     val nextExam = upcoming.firstOrNull { it.startAt != null }
                         ?: upcoming.firstOrNull()
-                    if (nextExam != null) {
+                    if (nextExam != null && filter != ExamFilter.Done) {
                         val days = ExamApi.daysUntil(nextExam.startAt, now)
                         NextExamHero(item = nextExam, days = days)
                         Spacer(Modifier.height(14.dp))
                     }
                     if (data.batchName.isNotBlank()) {
-                        Text(data.batchName, color = ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(
+                            data.batchName,
+                            color = ink,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
                         Spacer(Modifier.height(6.dp))
                     }
                     if (data.fellBack) {
                         Text(
                             "正在查看上学年考试安排（非本学期）。",
                             color = muted,
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                         )
                         TextButton(onClick = { load(prev = false) }, enabled = !loading) {
                             Text("回到本学期", color = c.primary)
@@ -203,28 +244,60 @@ fun ExamsScreen(
                             Text("查看上学年安排", color = c.primary)
                         }
                     }
-                    Text(
-                        "共 ${data.items.size} 场 · 未考 ${upcoming.size} 场",
-                        color = muted,
-                        fontSize = 12.sp,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    data.items.forEach { item ->
-                        ExamCard(
-                            item = item,
-                            now = now,
-                            surface = surfaceLowest,
-                            outline = outline,
-                            ink = ink,
-                            muted = muted,
+                    if (filtered.isEmpty()) {
+                        Text(
+                            when (filter) {
+                                ExamFilter.Upcoming -> "暂无未考安排"
+                                ExamFilter.Done -> "暂无已考记录"
+                                ExamFilter.All -> "暂无考试安排"
+                            },
+                            color = muted,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(vertical = 24.dp),
                         )
-                        Spacer(Modifier.height(10.dp))
+                    } else {
+                        filtered.forEach { item ->
+                            ExamCard(
+                                item = item,
+                                now = now,
+                                surface = surfaceLowest,
+                                outline = outline,
+                                ink = ink,
+                                muted = muted,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                        }
                     }
                     Spacer(Modifier.height(16.dp))
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ExamFilterChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val c = campusPalette()
+    Text(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .clickable(onClick = onClick)
+            .background(if (selected) c.primaryFill else c.surfaceLow)
+            .border(
+                1.dp,
+                if (selected) c.primaryFill else c.outlineVariant.copy(alpha = 0.6f),
+                RoundedCornerShape(999.dp),
+            )
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        color = if (selected) Color.White else c.muted,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Medium,
+    )
 }
 
 @Composable
@@ -256,8 +329,7 @@ private fun NextExamHero(item: ExamItem, days: Long?) {
             Text(
                 "最近一场考试",
                 color = Color.White.copy(alpha = 0.92f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -267,15 +339,14 @@ private fun NextExamHero(item: ExamItem, days: Long?) {
                     .background(Color.White.copy(alpha = 0.18f))
                     .padding(horizontal = 8.dp, vertical = 3.dp),
                 color = Color.White,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
             )
         }
         Spacer(Modifier.height(8.dp))
         Text(
             item.courseName,
             color = Color.White,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -284,7 +355,7 @@ private fun NextExamHero(item: ExamItem, days: Long?) {
             Text(
                 detail,
                 color = Color.White.copy(alpha = 0.88f),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -322,8 +393,7 @@ private fun ExamCard(
             Text(
                 item.courseName,
                 color = ink,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -336,14 +406,14 @@ private fun ExamCard(
                     .background(chipBg)
                     .padding(horizontal = 8.dp, vertical = 3.dp),
                 color = chipFg,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
             )
         }
         Spacer(Modifier.height(8.dp))
         Text(
             item.rawTime.ifBlank { "时间待定" },
             color = ink,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
         )
         Spacer(Modifier.height(4.dp))
@@ -353,7 +423,7 @@ private fun ExamCard(
                 .joinToString(" · ")
                 .ifBlank { "考场待定" },
             color = muted,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
         )
     }
 }

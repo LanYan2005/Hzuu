@@ -2,7 +2,7 @@ package com.hzuu.hzu_timetable.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,11 +56,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.R
-import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.CampusMonoFont
 import com.hzuu.hzu_timetable.ui.theme.campusPalette
 
+/** Stitch `_5` / `_10` 登录页 */
 @Composable
 fun LoginScreen(
     state: AppUiState,
@@ -68,8 +70,8 @@ fun LoginScreen(
     var account by remember(state.rememberedAccount) { mutableStateOf(state.rememberedAccount) }
     var password by remember(state.rememberedPassword) { mutableStateOf(state.rememberedPassword) }
     var obscure by remember { mutableStateOf(true) }
+    var showForgot by remember { mutableStateOf(false) }
     val c = campusPalette()
-    val dark = c.isDark
     val paper = c.background
     val muted = c.muted
     val ink = c.ink
@@ -90,9 +92,8 @@ fun LoginScreen(
         ) {
             Spacer(Modifier.height(36.dp))
             Image(
-                // 用普通 PNG，勿用 adaptive mipmap/ic_launcher（Compose painterResource 会崩）。
                 painter = painterResource(R.drawable.ic_launcher_source),
-                contentDescription = "贺州学院课表",
+                contentDescription = "贺州学院",
                 modifier = Modifier
                     .size(88.dp)
                     .clip(CircleShape),
@@ -101,48 +102,45 @@ fun LoginScreen(
             Text(
                 text = "贺州学院",
                 color = ink,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
-                    letterSpacing = (-0.25).sp,
-                ),
+                style = MaterialTheme.typography.displayLarge,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "校园统一身份认证",
+                text = "统一身份认证 · 课表、考务与成绩一站式查询",
                 color = muted,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(36.dp))
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "校园账号",
+                    "学号 / 工号",
                     color = ink,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.labelLarge,
                 )
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = account,
                     onValueChange = { account = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("请输入学号或校园账号", color = muted) },
+                    placeholder = { Text("请输入学号", color = muted) },
                     singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = CampusMonoFont),
                     leadingIcon = {
                         Icon(Icons.Filled.Person, null, tint = muted, modifier = Modifier.size(20.dp))
                     },
                     shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     colors = fieldColors(fieldBg, outline),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 )
 
                 Spacer(Modifier.height(16.dp))
                 Text(
                     "登录密码",
                     color = ink,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.labelLarge,
                 )
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
@@ -151,33 +149,29 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("请输入统一认证密码", color = muted) },
                     singleLine = true,
+                    visualTransformation = if (obscure) {
+                        PasswordVisualTransformation()
+                    } else {
+                        VisualTransformation.None
+                    },
                     leadingIcon = {
                         Icon(Icons.Filled.Lock, null, tint = muted, modifier = Modifier.size(20.dp))
                     },
                     trailingIcon = {
                         IconButton(onClick = { obscure = !obscure }) {
                             Icon(
-                                imageVector = if (obscure) {
-                                    Icons.Filled.Visibility
-                                } else {
-                                    Icons.Filled.VisibilityOff
-                                },
+                                imageVector = if (obscure) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
                                 contentDescription = if (obscure) "显示密码" else "隐藏密码",
                                 tint = muted,
                             )
                         }
                     },
-                    visualTransformation = if (obscure) {
-                        PasswordVisualTransformation()
-                    } else {
-                        VisualTransformation.None
-                    },
                     shape = RoundedCornerShape(12.dp),
+                    colors = fieldColors(fieldBg, outline),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
                         onDone = { onSignIn(account, password) },
                     ),
-                    colors = fieldColors(fieldBg, outline),
                 )
             }
 
@@ -187,7 +181,10 @@ fun LoginScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { onRememberChange(!state.rememberCredentials) },
+                ) {
                     Switch(
                         checked = state.rememberCredentials,
                         onCheckedChange = onRememberChange,
@@ -198,9 +195,18 @@ fun LoginScreen(
                             uncheckedTrackColor = outline,
                         ),
                     )
-                    Spacer(Modifier.width(4.dp))
-                    Text("保持登录状态", color = muted, fontSize = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("保持登录状态", color = muted, style = MaterialTheme.typography.bodySmall)
                 }
+                Text(
+                    "忘记密码？",
+                    color = c.primary,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { showForgot = true }
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                )
             }
 
             Spacer(Modifier.height(20.dp))
@@ -225,7 +231,7 @@ fun LoginScreen(
                     Spacer(Modifier.width(10.dp))
                     Text("正在登录…", fontWeight = FontWeight.SemiBold)
                 } else {
-                    Text("登录校园平台", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text("登录校园平台", style = MaterialTheme.typography.labelLarge, color = Color.White)
                 }
             }
 
@@ -247,7 +253,7 @@ fun LoginScreen(
                             modifier = Modifier.size(19.dp),
                         )
                         Spacer(Modifier.width(9.dp))
-                        Text(message, fontSize = 13.sp, lineHeight = 18.sp, color = ink)
+                        Text(message, style = MaterialTheme.typography.bodySmall, color = ink)
                     }
                 }
             }
@@ -256,7 +262,7 @@ fun LoginScreen(
             Text(
                 text = "贺州学院信息化办公室 · 统一身份认证",
                 color = muted,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -264,12 +270,34 @@ fun LoginScreen(
             Text(
                 text = "问题反馈 QQ：3410310034",
                 color = muted,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(12.dp))
         }
+    }
+
+    if (showForgot) {
+        AlertDialog(
+            onDismissRequest = { showForgot = false },
+            containerColor = c.surfaceLowest,
+            title = {
+                Text("密码找回说明", style = MaterialTheme.typography.headlineMedium, color = ink)
+            },
+            text = {
+                Text(
+                    "请联系学校信息中心或使用校园门户绑定手机号重置统一认证密码。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = muted,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showForgot = false }) {
+                    Text("知道了", color = c.primary, fontWeight = FontWeight.SemiBold)
+                }
+            },
+        )
     }
 }
 
@@ -285,5 +313,7 @@ private fun fieldColors(bg: Color, outline: Color): androidx.compose.material3.T
         disabledBorderColor = outline,
         cursorColor = c.primary,
         focusedLeadingIconColor = c.primary,
+        focusedTextColor = c.ink,
+        unfocusedTextColor = c.ink,
     )
 }

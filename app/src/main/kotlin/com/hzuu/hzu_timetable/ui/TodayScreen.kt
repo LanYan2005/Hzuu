@@ -3,7 +3,6 @@ package com.hzuu.hzu_timetable.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +24,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +32,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,21 +40,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.hzuu.hzu_timetable.data.model.Lesson
 import com.hzuu.hzu_timetable.data.model.TimetableRepository
 import com.hzuu.hzu_timetable.data.model.TimetableWeek
-import com.hzuu.hzu_timetable.ui.theme.CampusColors
+import com.hzuu.hzu_timetable.ui.theme.CampusMonoFont
 import com.hzuu.hzu_timetable.ui.theme.campusPalette
 import com.hzuu.hzu_timetable.ui.theme.CoursePalette
 import java.time.LocalDate
 
+/** Stitch `_3` / `_11` 今日日程 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun TodayScreen(
     repository: TimetableRepository,
     onSignOut: () -> Unit,
@@ -63,83 +64,161 @@ fun TodayScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<Lesson?>(null) }
+    val today = LocalDate.now()
+    var selectedDay by remember {
+        mutableIntStateOf((today.dayOfWeek.value - 1).coerceIn(0, 6))
+    }
     val c = campusPalette()
     val dark = c.isDark
     val paper = c.background
     val surfaceLowest = c.surfaceLowest
+    val surfaceLow = c.surfaceLow
     val ink = c.ink
     val muted = c.muted
     val outline = c.outlineVariant
+    val dayShort = listOf("一", "二", "三", "四", "五", "六", "日")
     val weekdayLabels = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
-    val now = LocalDate.now()
 
     LaunchedEffect(repository) {
         loading = true
         error = null
         runCatching { repository.fetchWeek(repository.referenceWeek) }
-            .onSuccess { week = it }
+            .onSuccess { data ->
+                week = data
+                val idx = (0 until 7).firstOrNull { data.dateAt(it) == today }
+                if (idx != null) selectedDay = idx
+            }
             .onFailure { error = it.message ?: "读取今日课表失败" }
         loading = false
     }
 
     val nowMin = rememberNowMinutes()
-    val lessons = remember(week) { todayLessonsOf(week) }
-    val ongoing = remember(lessons, nowMin) { currentLesson(lessons, nowMin) }
-    val next = remember(lessons, nowMin) { nextUpcomingLesson(lessons, nowMin) }
+    val selectedDate = remember(week, selectedDay) {
+        week?.dateAt(selectedDay) ?: today.plusDays((selectedDay - (today.dayOfWeek.value - 1)).toLong())
+    }
+    val isToday = selectedDate == today
+    val lessons = remember(week, selectedDay) {
+        week?.lessonsAt(selectedDay).orEmpty()
+    }
+    val ongoing = remember(lessons, nowMin, isToday) {
+        if (isToday) currentLesson(lessons, nowMin) else null
+    }
+    val next = remember(lessons, nowMin, isToday) {
+        if (isToday) nextUpcomingLesson(lessons, nowMin) else lessons.firstOrNull()
+    }
     val focus = ongoing ?: next
-    val statusTitle = remember(lessons, nowMin) { todayStatusTitle(lessons, nowMin) }
-    val summary = remember(lessons, nowMin) { todaySummaryLine(lessons, nowMin) }
+    val heading = if (isToday) "今日日程" else "${weekdayLabels[selectedDay]}日程"
+    val dateBadge = "${selectedDate.monthValue}月${selectedDate.dayOfMonth}日 ${weekdayLabels[selectedDay]}"
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(if (embedded) Color.Transparent else paper),
     ) {
-        if (!embedded) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(surfaceLowest)
-                    .border(1.dp, outline.copy(alpha = 0.55f))
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(if (embedded) Color.Transparent else surfaceLowest)
+                .then(
+                    if (embedded) Modifier else Modifier.border(1.dp, outline.copy(alpha = 0.55f)),
+                )
+                .padding(horizontal = 16.dp, vertical = if (embedded) 8.dp else 12.dp),
+        ) {
+            if (!embedded) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "今日日程",
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ink,
+                            "${repository.termLabel} · 第 ${repository.referenceWeek} 周",
+                            color = muted,
+                            style = MaterialTheme.typography.labelMedium,
                         )
                         Spacer(Modifier.height(4.dp))
-                        Text(
-                            "${weekdayLabels[now.dayOfWeek.value - 1]} · ${now.monthValue}月${now.dayOfMonth}日",
-                            color = muted,
-                            fontSize = 13.sp,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                heading,
+                                color = ink,
+                                style = MaterialTheme.typography.headlineLarge,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                dateBadge,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(c.tileEmerald)
+                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                                color = c.onTileEmerald,
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
                     }
-                    TextButton(onClick = onSignOut) {
-                        Text("退出", color = c.danger, fontSize = 13.sp)
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = when {
                             loading -> "读取中…"
-                            lessons.isEmpty() -> "今日无课"
-                            else -> "共 ${lessons.size} 节课"
+                            lessons.isEmpty() -> "无课"
+                            else -> "共 ${lessons.size} 节"
                         },
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(c.badgeBg)
+                            .background(surfaceLow)
+                            .border(1.dp, outline.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp),
-                        color = c.badgeFg,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
+                        color = muted,
+                        style = MaterialTheme.typography.labelSmall,
                     )
-                    Spacer(Modifier.width(8.dp))
-                    Text(statusTitle, color = muted, fontSize = 12.sp)
+                }
+                Spacer(Modifier.height(12.dp))
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        heading,
+                        color = ink,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = if (lessons.isEmpty()) "无课" else "共 ${lessons.size} 节",
+                        color = muted,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+
+            // Stitch 7-day selector strip
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                for (day in 0 until 7) {
+                    val date = week?.dateAt(day) ?: today.plusDays((day - (today.dayOfWeek.value - 1)).toLong())
+                    val selectedPill = day == selectedDay
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (selectedPill) c.primaryFill else surfaceLow)
+                            .clickable { selectedDay = day }
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            dayShort[day],
+                            color = if (selectedPill) Color.White else muted,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "%02d".format(date.dayOfMonth),
+                            color = if (selectedPill) Color.White else ink,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = CampusMonoFont,
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -150,7 +229,7 @@ fun TodayScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = c.primary)
                         Spacer(Modifier.height(12.dp))
-                        Text("正在读取今日课表…", color = muted, fontSize = 13.sp)
+                        Text("正在读取课表…", color = muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -169,31 +248,31 @@ fun TodayScreen(
                     val bannerBg: Color
                     val bannerFg: Color
                     val bannerTitle: String
-                    val bannerBody: String
                     when {
                         lessons.isEmpty() -> {
                             bannerBg = c.surfaceContainer
                             bannerFg = ink
-                            bannerTitle = "今日无课"
-                            bannerBody = "今天没有课程安排，休息一下也好。"
+                            bannerTitle = if (isToday) "今日无课" else "当天无课"
                         }
                         ongoing != null -> {
                             bannerBg = c.tileAmber
                             bannerFg = c.onTileAmber
-                            bannerTitle = "正在上课 · ${ongoing.startsAt}–${ongoing.endsAt}"
-                            bannerBody = "${ongoing.name} · ${ongoing.place}"
+                            bannerTitle = "正在上课 · ${ongoing.startsAt} 开始"
                         }
-                        next != null -> {
+                        isToday && next != null -> {
                             bannerBg = c.tileAmber
                             bannerFg = c.onTileAmber
-                            bannerTitle = "下一节 · ${next.startsAt}–${next.endsAt}"
-                            bannerBody = "${next.name} · ${next.place}"
+                            bannerTitle = "下一节课 · ${next.startsAt} 开始"
+                        }
+                        !isToday && next != null -> {
+                            bannerBg = c.tileSage
+                            bannerFg = c.onTileSage
+                            bannerTitle = "首节 · ${next.startsAt}–${next.endsAt}"
                         }
                         else -> {
                             bannerBg = c.tileSage
                             bannerFg = c.onTileSage
-                            bannerTitle = "今日课已上完"
-                            bannerBody = "今天的 ${lessons.size} 节课都结束了。"
+                            bannerTitle = if (isToday) "今日课已上完" else "当天课程"
                         }
                     }
                     Column(
@@ -217,16 +296,16 @@ fun TodayScreen(
                             Text(
                                 bannerTitle,
                                 color = bannerFg,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp,
+                                style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.weight(1f),
                             )
                             if (focus != null) {
                                 Text(
                                     focus.periods,
-                                    fontFamily = FontFamily.Monospace,
                                     color = bannerFg,
-                                    fontSize = 11.sp,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFamily = CampusMonoFont,
+                                    ),
                                 )
                             }
                         }
@@ -235,8 +314,7 @@ fun TodayScreen(
                             Text(
                                 focus.name,
                                 color = bannerFg,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.headlineMedium,
                             )
                             Spacer(Modifier.height(6.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -247,7 +325,11 @@ fun TodayScreen(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                Text(focus.place, color = bannerFg, fontSize = 13.sp)
+                                Text(
+                                    focus.place,
+                                    color = bannerFg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
                                 Spacer(Modifier.width(12.dp))
                                 Icon(
                                     Icons.Filled.Person,
@@ -256,17 +338,27 @@ fun TodayScreen(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                Text(focus.teacher, color = bannerFg, fontSize = 13.sp)
+                                Text(
+                                    focus.teacher,
+                                    color = bannerFg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
                             }
                         } else {
-                            Text(bannerBody, color = bannerFg.copy(alpha = 0.9f), fontSize = 14.sp)
-                            Spacer(Modifier.height(4.dp))
-                            Text(summary, color = bannerFg.copy(alpha = 0.75f), fontSize = 12.sp)
+                            Text(
+                                if (isToday) "今天没有课程安排，休息一下也好。" else "这一天没有课程安排。",
+                                color = bannerFg.copy(alpha = 0.9f),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                         }
                     }
 
                     Spacer(Modifier.height(16.dp))
-                    Text("今日课程", fontWeight = FontWeight.SemiBold, color = ink, fontSize = 15.sp)
+                    Text(
+                        if (isToday) "今日课程" else "${weekdayLabels[selectedDay]}课程",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ink,
+                    )
                     Spacer(Modifier.height(8.dp))
 
                     if (lessons.isEmpty()) {
@@ -280,23 +372,30 @@ fun TodayScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
-                                "今天没有课程安排",
+                                "当天没有课程安排",
                                 color = muted,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium,
+                                style = MaterialTheme.typography.titleMedium,
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "去「周课表」看看本周其它安排吧",
+                                "切换上方日期，或去「周课表」查看本周安排",
                                 color = muted.copy(alpha = 0.8f),
-                                fontSize = 12.sp,
+                                style = MaterialTheme.typography.bodySmall,
                             )
                         }
                     } else {
                         lessons.forEach { lesson ->
-                            val status = lessonStatus(lesson, nowMin)
+                            val status = if (isToday) {
+                                lessonStatus(lesson, nowMin)
+                            } else {
+                                LessonStatus.Upcoming
+                            }
                             val (bg, fg) = CoursePalette.tileOf(lesson.name, dark)
-                            val chip = statusLabel(status)
+                            val chip = if (isToday) {
+                                statusLabel(status)
+                            } else {
+                                periodOfDayLabel(lesson.startsAt)
+                            }
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -315,8 +414,7 @@ fun TodayScreen(
                                     Text(
                                         lesson.name,
                                         color = fg,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 15.sp,
+                                        style = MaterialTheme.typography.titleMedium,
                                         modifier = Modifier.weight(1f),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -328,21 +426,22 @@ fun TodayScreen(
                                             .background(surfaceLowest.copy(alpha = 0.85f))
                                             .padding(horizontal = 8.dp, vertical = 3.dp),
                                         color = ink,
-                                        fontSize = 11.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                     )
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     "${lesson.startsAt}–${lesson.endsAt} · ${lesson.periods}",
                                     color = fg,
-                                    fontSize = 12.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontFamily = CampusMonoFont,
+                                    ),
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     "${lesson.place} · ${lesson.teacher}",
                                     color = fg.copy(alpha = 0.85f),
-                                    fontSize = 12.sp,
+                                    style = MaterialTheme.typography.bodySmall,
                                 )
                             }
                         }
@@ -362,13 +461,25 @@ fun TodayScreen(
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         ) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-                Text(lesson.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(lesson.name, style = MaterialTheme.typography.headlineMedium, color = ink)
                 Spacer(Modifier.height(6.dp))
-                Text(lesson.periods, color = muted, fontSize = 13.sp)
+                Text(lesson.periods, color = muted, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(16.dp))
-                Text("上课时间  ${lesson.startsAt}–${lesson.endsAt}", color = ink, fontSize = 14.sp)
-                Text("上课地点  ${lesson.place}", color = ink, fontSize = 14.sp)
-                Text("任课教师  ${lesson.teacher}", color = ink, fontSize = 14.sp)
+                Text(
+                    "上课时间  ${lesson.startsAt}–${lesson.endsAt}",
+                    color = ink,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    "上课地点  ${lesson.place}",
+                    color = ink,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    "任课教师  ${lesson.teacher}",
+                    color = ink,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 Spacer(Modifier.height(12.dp))
                 TextButton(onClick = { selected = null }, modifier = Modifier.align(Alignment.End)) {
                     Text("知道了", color = c.primary, fontWeight = FontWeight.SemiBold)
@@ -376,5 +487,14 @@ fun TodayScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+}
+
+private fun periodOfDayLabel(startsAt: String): String {
+    val minutes = minutesOf(startsAt) ?: return "待定"
+    return when {
+        minutes < 12 * 60 -> "上午"
+        minutes < 18 * 60 -> "下午"
+        else -> "晚间"
     }
 }

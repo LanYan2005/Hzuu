@@ -186,22 +186,25 @@ fun GradesScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
+                    // Stitch `_7`：双列英雄卡 · 加权均分 / 已获学分
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(c.primaryFill)
-                            .padding(16.dp),
+                            .padding(vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SummaryCell(
-                            label = "平均绩点",
-                            value = data.averageGpa?.let { String.format("%.2f", it) } ?: "—",
-                            modifier = Modifier.weight(1f),
-                        )
                         SummaryCell(
                             label = "加权均分",
                             value = avg?.let { String.format("%.1f", it) } ?: "—",
                             modifier = Modifier.weight(1f),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(40.dp)
+                                .background(Color.White.copy(alpha = 0.2f)),
                         )
                         SummaryCell(
                             label = "已获学分",
@@ -255,9 +258,9 @@ fun GradesScreen(
 @Composable
 private fun SummaryCell(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(2.dp))
         Text(label, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+        Spacer(Modifier.height(4.dp))
+        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
 
