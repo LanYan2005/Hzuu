@@ -35,6 +35,50 @@ class CampusPagedClient(
         form: Map<String, String>,
         serviceLabel: String,
     ): JSONObject = withContext(Dispatchers.IO) {
+        val bodyBytes = postFormBytes(
+            pathAndQuery = pathAndQuery,
+            sessionCookie = sessionCookie,
+            form = form,
+            serviceLabel = serviceLabel,
+            accept = "application/json, text/javascript, */*; q=0.01",
+        )
+        if (!looksLikeJson(null, bodyBytes)) {
+            throw AuthException("$serviceLabel 返回非 JSON 页面，请确认登录状态。")
+        }
+        try {
+            JSONObject(String(bodyBytes, Charsets.UTF_8))
+        } catch (_: Exception) {
+            throw AuthException("$serviceLabel 数据格式异常，请稍后重试。")
+        }
+    }
+
+    /**
+     * 通用表单 POST，返回原始响应体（评教 HTML / 纯文本成功语等）。
+     */
+    suspend fun postFormRaw(
+        pathAndQuery: String,
+        sessionCookie: String,
+        form: Map<String, String>,
+        serviceLabel: String,
+        accept: String = "*/*",
+    ): String = withContext(Dispatchers.IO) {
+        val bodyBytes = postFormBytes(
+            pathAndQuery = pathAndQuery,
+            sessionCookie = sessionCookie,
+            form = form,
+            serviceLabel = serviceLabel,
+            accept = accept,
+        )
+        String(bodyBytes, Charsets.UTF_8)
+    }
+
+    private fun postFormBytes(
+        pathAndQuery: String,
+        sessionCookie: String,
+        form: Map<String, String>,
+        serviceLabel: String,
+        accept: String,
+    ): ByteArray {
         if (sessionCookie.trim().isEmpty()) {
             throw AuthException("登录会话已过期，请重新登录。")
         }
@@ -54,7 +98,7 @@ class CampusPagedClient(
         val request = Request.Builder()
             .url(HttpClients.parseRequestUrl(url))
             .post(body)
-            .header("Accept", "application/json, text/javascript, */*; q=0.01")
+            .header("Accept", accept)
             .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
             .header("X-Requested-With", "XMLHttpRequest")
             .header("Cookie", sessionCookie)
@@ -67,7 +111,7 @@ class CampusPagedClient(
             throw AuthException("获取$serviceLabel 失败，请检查网络后重试。")
         }
 
-        response.use { resp ->
+        return response.use { resp ->
             when (resp.code) {
                 401, 403, 302 ->
                     throw AuthException("登录状态已失效，请重新登录后再查看$serviceLabel。")
@@ -75,15 +119,7 @@ class CampusPagedClient(
             if (resp.code != 200) {
                 throw AuthException("$serviceLabel 服务暂时不可用（${resp.code}）。")
             }
-            val bodyBytes = resp.body?.bytes() ?: ByteArray(0)
-            if (!looksLikeJson(resp.header("Content-Type"), bodyBytes)) {
-                throw AuthException("$serviceLabel 返回非 JSON 页面，请确认登录状态。")
-            }
-            try {
-                JSONObject(String(bodyBytes, Charsets.UTF_8))
-            } catch (_: Exception) {
-                throw AuthException("$serviceLabel 数据格式异常，请稍后重试。")
-            }
+            resp.body?.bytes() ?: ByteArray(0)
         }
     }
 

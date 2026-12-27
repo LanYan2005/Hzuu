@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
@@ -83,6 +84,7 @@ private data class ServiceTile(
     val openGrades: Boolean = false,
     val openExams: Boolean = false,
     val openEmptyRooms: Boolean = false,
+    val openEval: Boolean = false,
 )
 
 private data class ServicePreview(
@@ -100,12 +102,14 @@ fun HomeScreen(
     onOpenGrades: () -> Unit,
     onOpenExams: () -> Unit,
     onOpenEmptyRooms: () -> Unit,
+    onOpenEval: () -> Unit,
     onOpenThemePicker: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     var week by remember { mutableStateOf<TimetableWeek?>(null) }
     var noticeTotal by remember { mutableStateOf<Int?>(null) }
     var gradeHint by remember { mutableStateOf<String?>(null) }
+    var evalHint by remember { mutableStateOf<String?>(null) }
     var latestGradeTitle by remember { mutableStateOf<String?>(null) }
     var latestGradeBody by remember { mutableStateOf<String?>(null) }
     var examHint by remember { mutableStateOf<String?>(null) }
@@ -184,6 +188,11 @@ fun HomeScreen(
                     nextExamChip = null
                 }
             }
+        runCatching { repository.fetchEvalPage() }
+            .onSuccess { eval ->
+                evalHint = "未评 ${eval.stats.pending} · 已提交 ${eval.stats.submitted}"
+            }
+            .onFailure { evalHint = null }
         loading = false
     }
 
@@ -234,6 +243,15 @@ fun HomeScreen(
             bg = c.tileSage,
             fg = c.onTileSage,
             openEmptyRooms = true,
+        ),
+        ServiceTile(
+            id = "eval",
+            title = "学生评教",
+            subtitle = evalHint ?: "教学评价与提交",
+            icon = Icons.Filled.FactCheck,
+            bg = c.tileStone,
+            fg = c.onTileStone,
+            openEval = true,
         ),
         ServiceTile(
             id = "notices",
@@ -466,6 +484,7 @@ fun HomeScreen(
                                             tile.openGrades -> onOpenGrades()
                                             tile.openExams -> onOpenExams()
                                             tile.openEmptyRooms -> onOpenEmptyRooms()
+                                            tile.openEval -> onOpenEval()
                                             else -> preview = previewOf(tile.id)
                                         }
                                     },

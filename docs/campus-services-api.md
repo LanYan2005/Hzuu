@@ -264,3 +264,28 @@ ui/
 - HAR 含登录态，**不要**提交到 git；本文件只记 URL / 字段名 / 语义。
 - 教务主机当前为 **HTTP**；App 已允许该主机明文，后续若学校提供 HTTPS 应优先切换。
 - 成绩、学号、姓名仅内存展示，不做明文落盘。
+
+---
+
+## 学生评教（N401605）
+
+来源 HAR：`authserver.hzxy.edu.cn_2026_12_23_21_10_20_评价.har`（仅作结构对照，**不入库 Cookie / 账号**）。
+
+主机与会话同其它教务接口：`http://jwglxt.hzxy.edu.cn`，`Cookie` + `X-Requested-With` + `Referer`。
+
+| 步骤 | 方法 | 路径 |
+| --- | --- | --- |
+| 列表 | POST | `/jwglxt/xspjgl/xspj_cxXspjIndex.html?doType=query&gnmkdm=N401605` |
+| 汇总 | POST | `/jwglxt/xspjgl/xspj_cxXspjqk.html?gnmkdm=N401605` → `wpgs/bcgs/tjgs` |
+| 问卷 | POST | `/jwglxt/xspjgl/xspj_cxXspjDisplay.html?gnmkdm=N401605`（HTML） |
+| 校验 | POST | `xspj_cxSftf` / `xspj_cxInsjjg` / `xspj_cxInmffz` |
+| 保存 | POST | `/jwglxt/xspjgl/xspj_bcXspj.html?gnmkdm=N401605` |
+| 提交 | POST | `/jwglxt/xspjgl/xspj_tjXspj.html?gnmkdm=N401605` |
+
+列表分页与通用壳一致；HAR 排序：`queryModel.sortName=kcmc,jzgmc `、`sortOrder=asc`。
+
+列表项关键字段：`kcmc`、`jsxm`/`jzgmc`、`jxb_id`、`kch_id`、`jgh_id`、`xsdm`、`tjzt`（`-1` 未评 / `0` 已保存 / `1` 已提交）、`pjmbmcb_id`、`sfcjlrjs`。
+
+问卷 HTML：父指标为 `table.table-xspj[data-pjzbxm_id]`，题目为 `tr.tr-xspj`，选项 radio 带 `data-dyf` / `data-pfdjdmxmb_id`；保存提交体为 `modelList[0].xspjList[i].childXspjList[j].*`。
+
+App 映射：首页「学生评教」→ `EvalScreen`（列表 + 详情双按钮保存/提交）。

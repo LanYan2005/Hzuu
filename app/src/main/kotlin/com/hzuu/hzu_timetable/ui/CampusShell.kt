@@ -15,7 +15,7 @@ import com.hzuu.hzu_timetable.data.model.TimetableRepository
 /** 保留枚举以兼容旧状态；首页入口已改为二级页覆盖，不再使用底部 Tab。 */
 enum class CampusTab { Home, Week, Notices }
 
-private enum class CampusOverlay { Timetable, Notices, Grades, Exams, EmptyRooms }
+private enum class CampusOverlay { Timetable, Notices, Grades, Exams, EmptyRooms, Eval }
 
 @Composable
 fun CampusShell(
@@ -59,6 +59,11 @@ fun CampusShell(
                 onBack = { overlay = null },
                 onSignOut = onSignOut,
             )
+            CampusOverlay.Eval -> EvalScreen(
+                repository = repository,
+                onBack = { overlay = null },
+                onSignOut = onSignOut,
+            )
             null -> HomeScreen(
                 repository = repository,
                 onOpenTimetable = { overlay = CampusOverlay.Timetable },
@@ -66,6 +71,7 @@ fun CampusShell(
                 onOpenGrades = { overlay = CampusOverlay.Grades },
                 onOpenExams = { overlay = CampusOverlay.Exams },
                 onOpenEmptyRooms = { overlay = CampusOverlay.EmptyRooms },
+                onOpenEval = { overlay = CampusOverlay.Eval },
                 onOpenThemePicker = { showThemePicker = true },
                 onSignOut = onSignOut,
             )

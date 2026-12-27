@@ -164,6 +164,81 @@ data class EmptyRoomPage(
     val hasMore: Boolean get() = page * pageSize < total
 }
 
+enum class EvalStatus {
+    Pending,
+    Saved,
+    Submitted,
+}
+
+data class EvalStats(
+    val pending: Int,
+    val saved: Int,
+    val submitted: Int,
+) {
+    val total: Int get() = pending + saved + submitted
+}
+
+data class EvalCourse(
+    val teachingClassId: String,
+    val courseId: String,
+    val teacherId: String,
+    val studentTypeCode: String,
+    val courseName: String,
+    val teacherName: String,
+    val className: String = "",
+    val place: String = "",
+    val status: EvalStatus,
+    val templateId: String = "",
+    val includeTeacher: Boolean = true,
+)
+
+data class EvalOption(
+    val gradeItemId: String,
+    val score: Double,
+    val label: String,
+)
+
+data class EvalQuestion(
+    val indicatorId: String,
+    val templateId: String,
+    val gradeDictId: String,
+    val title: String,
+    val weight: Double,
+    val required: Boolean,
+    val options: List<EvalOption>,
+    val selectedGradeItemId: String? = null,
+)
+
+data class EvalCategory(
+    val indicatorId: String,
+    val title: String,
+    val weight: Double,
+    val questions: List<EvalQuestion>,
+)
+
+data class EvalForm(
+    val course: EvalCourse,
+    val templateId: String,
+    val templateName: String,
+    val targetCode: String,
+    val overallRatio: String,
+    val teacherRatio: String,
+    val collegeRatio: String,
+    val anonymous: String,
+    val comment: String,
+    val categories: List<EvalCategory>,
+    val readonly: Boolean,
+) {
+    val questions: List<EvalQuestion>
+        get() = categories.flatMap { it.questions }
+}
+
+data class EvalPage(
+    val items: List<EvalCourse>,
+    val stats: EvalStats,
+    val total: Int,
+)
+
 interface TimetableRepository {
     val referenceDate: LocalDate
     val termLabel: String
@@ -174,6 +249,18 @@ interface TimetableRepository {
     suspend fun fetchGrades(previousYear: Boolean = false): GradePage
     suspend fun fetchExams(previousYear: Boolean = false): ExamPage
     suspend fun fetchEmptyRooms(query: EmptyRoomQuery): EmptyRoomPage
+    suspend fun fetchEvalPage(): EvalPage
+    suspend fun fetchEvalForm(course: EvalCourse): EvalForm
+    suspend fun saveEval(
+        form: EvalForm,
+        answers: Map<String, String>,
+        comment: String,
+    ): String
+    suspend fun submitEval(
+        form: EvalForm,
+        answers: Map<String, String>,
+        comment: String,
+    ): String
 }
 
 class AuthException(message: String) : Exception(message) {

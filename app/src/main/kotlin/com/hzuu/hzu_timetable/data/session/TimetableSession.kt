@@ -2,6 +2,7 @@ package com.hzuu.hzu_timetable.data.session
 
 import android.content.Context
 import com.hzuu.hzu_timetable.data.api.EmptyRoomApi
+import com.hzuu.hzu_timetable.data.api.EvalApi
 import com.hzuu.hzu_timetable.data.api.ExamApi
 import com.hzuu.hzu_timetable.data.api.GradeApi
 import com.hzuu.hzu_timetable.data.api.HzuTimetableApi
@@ -10,6 +11,9 @@ import com.hzuu.hzu_timetable.data.auth.CampusAuthService
 import com.hzuu.hzu_timetable.data.model.AuthException
 import com.hzuu.hzu_timetable.data.model.EmptyRoomPage
 import com.hzuu.hzu_timetable.data.model.EmptyRoomQuery
+import com.hzuu.hzu_timetable.data.model.EvalCourse
+import com.hzuu.hzu_timetable.data.model.EvalForm
+import com.hzuu.hzu_timetable.data.model.EvalPage
 import com.hzuu.hzu_timetable.data.model.ExamPage
 import com.hzuu.hzu_timetable.data.model.GradePage
 import com.hzuu.hzu_timetable.data.model.NoticePage
@@ -28,6 +32,7 @@ class TimetableSession(
     private val gradeApi: GradeApi = GradeApi(),
     private val examApi: ExamApi = ExamApi(),
     private val emptyRoomApi: EmptyRoomApi = EmptyRoomApi(),
+    private val evalApi: EvalApi = EvalApi(),
     private val sessionStore: CredentialStore = CredentialStore(context.applicationContext),
 ) : TimetableRepository {
     private var sessionCookie: String? = null
@@ -240,6 +245,48 @@ class TimetableSession(
         )
     }
 
+    override suspend fun fetchEvalPage(): EvalPage {
+        val cookie = sessionCookie
+            ?: throw AuthException("尚未登录教务系统，请使用校园账号重新登录。")
+        return evalApi.fetchPage(sessionCookie = cookie)
+    }
+
+    override suspend fun fetchEvalForm(course: EvalCourse): EvalForm {
+        val cookie = sessionCookie
+            ?: throw AuthException("尚未登录教务系统，请使用校园账号重新登录。")
+        return evalApi.fetchForm(sessionCookie = cookie, course = course)
+    }
+
+    override suspend fun saveEval(
+        form: EvalForm,
+        answers: Map<String, String>,
+        comment: String,
+    ): String {
+        val cookie = sessionCookie
+            ?: throw AuthException("尚未登录教务系统，请使用校园账号重新登录。")
+        return evalApi.save(
+            sessionCookie = cookie,
+            form = form,
+            answers = answers,
+            comment = comment,
+        )
+    }
+
+    override suspend fun submitEval(
+        form: EvalForm,
+        answers: Map<String, String>,
+        comment: String,
+    ): String {
+        val cookie = sessionCookie
+            ?: throw AuthException("尚未登录教务系统，请使用校园账号重新登录。")
+        return evalApi.submit(
+            sessionCookie = cookie,
+            form = form,
+            answers = answers,
+            comment = comment,
+        )
+    }
+
     fun clear() {
         sessionStore.clearSession()
         sessionCookie = null
@@ -265,5 +312,6 @@ class TimetableSession(
         gradeApi.close()
         examApi.close()
         emptyRoomApi.close()
+        evalApi.close()
     }
 }
