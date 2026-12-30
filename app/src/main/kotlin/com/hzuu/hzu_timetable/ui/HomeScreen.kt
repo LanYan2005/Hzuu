@@ -303,6 +303,18 @@ fun HomeScreen(
                     color = ink,
                 )
             }
+            IconButton(
+                onClick = onOpenThemePicker,
+                modifier = Modifier.size(32.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Palette,
+                    contentDescription = "主题色",
+                    tint = muted,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Spacer(Modifier.width(2.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -317,28 +329,12 @@ fun HomeScreen(
                     tint = c.primary,
                     modifier = Modifier.size(16.dp),
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(modifier.width(4.dp))
                 Text(
                     badge,
                     color = ink,
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
-                )
-            }
-            Spacer(Modifier.width(6.dp))
-            IconButton(
-                onClick = onOpenThemePicker,
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(surfaceLow)
-                    .border(1.dp, outline.copy(alpha = 0.55f), CircleShape),
-            ) {
-                Icon(
-                    Icons.Filled.Palette,
-                    contentDescription = "主题色",
-                    tint = c.primary,
-                    modifier = Modifier.size(18.dp),
                 )
             }
             Spacer(Modifier.width(6.dp))
