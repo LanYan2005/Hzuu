@@ -203,8 +203,8 @@ fun HomeScreen(
     val weekLessonCount = remember(week) {
         if (week == null) 0 else (0 until 7).sumOf { week!!.lessonsAt(it).size }
     }
-    val badge = week?.className?.takeIf { it.isNotBlank() }
-        ?: week?.studentName?.takeIf { it.isNotBlank() }
+    val badge = week?.studentName?.takeIf { it.isNotBlank() }
+        ?: week?.className?.takeIf { it.isNotBlank() }
         ?: "已登录"
 
     val tiles = listOf(

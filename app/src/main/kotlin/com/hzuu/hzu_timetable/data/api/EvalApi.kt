@@ -344,10 +344,7 @@ class EvalApi(
                 throw AuthException("未能解析评教题目，请稍后重试。")
             }
 
-            val comment = Regex(
-                """<textarea\b[^>]*name="py"[^>]*>(.*?)</textarea>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
-            ).find(html)?.groupValues?.getOrNull(1).orEmpty().trim()
+            val comment = parseComment(html)
 
             val tjzt = Regex(
                 """name="xspjKcModel\.tjzt"[^>]*value="([^"]*)"""",
@@ -428,17 +425,65 @@ class EvalApi(
                     """<span>\s*([^<]+?)\s*</span>""",
                     RegexOption.IGNORE_CASE,
                 ).find(after)?.groupValues?.getOrNull(1)?.trim().orEmpty()
-                    .ifBlank {
-                        when {
-                            score >= 90 -> "优秀"
-                            score >= 80 -> "良好"
-                            score >= 60 -> "合格"
-                            else -> "不合格"
-                        }
-                    }
+                    .ifBlank { scoreToLabel(score) }
                 result.add(EvalOption(gradeItemId = gradeItemId, score = score, label = label) to checked)
             }
-            return result
+            if (result.isNotEmpty()) return result
+
+            // 已提交页不再下发 radio，只回显档位文案（如「优秀」「良好」）。
+            val readonlyLabel = extractReadonlyAnswerLabel(rowHtml) ?: return emptyList()
+            val option = EvalOption(
+                gradeItemId = "readonly:$readonlyLabel",
+                score = labelToScore(readonlyLabel),
+                label = readonlyLabel,
+            )
+            return listOf(option to true)
+        }
+
+        private fun extractReadonlyAnswerLabel(rowHtml: String): String? {
+            val tds = Regex(
+                """<td\b[^>]*>(.*?)</td>""",
+                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+            ).findAll(rowHtml).toList()
+            if (tds.size < 2) return null
+            val label = stripTags(tds[1].groupValues[1])
+                .replace(Regex("""^\*\s*"""), "")
+                .trim()
+            return label.takeIf { it.isNotBlank() && it != "*" }
+        }
+
+        private fun parseComment(html: String): String {
+            val fromTextarea = Regex(
+                """<textarea\b[^>]*name="py"[^>]*>(.*?)</textarea>""",
+                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+            ).find(html)?.groupValues?.getOrNull(1).orEmpty().trim()
+            if (fromTextarea.isNotBlank()) return fromTextarea
+
+            val pyDiv = Regex(
+                """id="pyDiv"[^>]*>(.*?)</div>\s*</div>""",
+                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+            ).find(html)?.groupValues?.getOrNull(1).orEmpty()
+            if (pyDiv.isBlank()) return ""
+            val text = stripTags(pyDiv)
+                .replace(Regex("""^评语[:：]?\s*"""), "")
+                .trim()
+            return text.takeUnless { it.isBlank() || it == "无评语!" || it == "无评语" }.orEmpty()
+        }
+
+        private fun scoreToLabel(score: Double): String = when {
+            score >= 90 -> "优秀"
+            score >= 80 -> "良好"
+            score >= 60 -> "合格"
+            else -> "不合格"
+        }
+
+        private fun labelToScore(label: String): Double = when {
+            label.contains("优秀") -> 95.0
+            label.contains("良好") -> 80.0
+            label.contains("中等") -> 70.0
+            label.contains("合格") || label.contains("及格") -> 70.0
+            label.contains("不及格") || label.contains("不合格") -> 50.0
+            else -> label.toDoubleOrNull() ?: 0.0
         }
 
         private fun extractQuestionTitle(rowHtml: String): String {
