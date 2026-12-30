@@ -329,7 +329,7 @@ fun HomeScreen(
                     tint = c.primary,
                     modifier = Modifier.size(16.dp),
                 )
-                Spacer(modifier.width(4.dp))
+                Spacer(Modifier.width(4.dp))
                 Text(
                     badge,
                     color = ink,
